@@ -287,6 +287,7 @@
   p.secsrc{font-size:.82rem;color:var(--dim);margin:8px 0 0}
   @media (min-width:640px){ section.grp{margin-top:48px} .subband{padding:14px 20px} .subband h3{font-size:1.5rem} }
   .lede{color:var(--dim);max-width:46rem;margin-left:auto;margin-right:auto;text-align:center}
+  .positioning{color:var(--text);max-width:48rem;margin:0 auto .75rem;text-align:center;font-size:1rem;font-weight:600;line-height:1.6}
 
 /* Home */
 .lockup{display:block;max-width:min(100%,26rem);height:auto;margin:0 auto .9rem}
@@ -2195,6 +2196,7 @@ function renderHome(){
   /* Home page audit fixes (Nov 22, 2026): the eight navy category bars
      that sat here are removed; the photo category cards below are the
      home page's only category index. Category pages keep their pills. */
+  h += '<p class="positioning">For people who want the real price before they build. We read every Canadian home gym store, every day, and we never sell the ranking.</p>';
   h += '<h2 class="headline">Canada\'s <span class="only">ONLY</span> home gym price watcher.</h2>';
   h += '<p class="lede" style="font-size:1.02rem">'+PRODUCTS.length.toLocaleString("en-CA")+' products at Canadian retailers. Every price is checked daily and dated, every price is the retailer\'s listed price before tax, and every drop is measured against the product\'s own price history.</p>';
   h += '<div class="rblock"><p class="rhead">'+countText(RETAILERS.length)+' Canadian retailers checked.</p><div class="rchips">';
