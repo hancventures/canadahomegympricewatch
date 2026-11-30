@@ -1887,7 +1887,7 @@ function alertFormHtml(p){
   }
   h += '<div><label for="'+u+'-email">Email address</label><input type="email" id="'+u+'-email" name="email" autocomplete="email" placeholder="you@example.ca" /></div>';
   h += '<p class="dim" style="margin-top:12px">Prices are read on a dated rotation, and alert emails go out after a check that finds a change. You are also told if this product comes back in stock.</p>';
-  h += '<p style="margin-top:8px"><b>We email only the alerts you ask for. To change or stop an alert, email hancventures@gmail.com.</b></p>';
+  h += '<p style="margin-top:8px"><b>We email only the alerts you ask for. Every alert email includes links to change or stop your alerts.</b></p>';
   h += '<p class="alert-err" role="alert" style="display:none"></p>';
   h += '<p class="alert-status" role="status" style="display:none;margin-top:12px"></p>';
   h += '<p style="margin-top:12px"><button type="submit" class="btn primary block">Set up this alert</button></p>';
@@ -1895,25 +1895,83 @@ function alertFormHtml(p){
   return h;
 }
 
-/* ---- Alert manage page: #confirm=, #alerts= and #unsubscribe= links ---- */
+/* ---- Alert manage page: #confirm=, #alerts= and #unsubscribe= links ----
+   Each link carries the token the alert emails print. On arrival the
+   page sends the token and the action through the same form endpoint
+   the signup form uses (ALERT_SIGNUP_ENDPOINT), which delivers it as
+   an email to the business inbox, where processing applies the change
+   to the record within the hour. The outcome card renders once that
+   submission answers. A missing or malformed token, or a submission
+   that does not go through, renders the bad link card, which keeps the
+   business email as the fallback contact only. ---- */
+var ALERT_LINK_SUBJECTS = { confirm: "Alert link: confirm", unsubscribe: "Alert link: unsubscribe", manage: "Alert link: manage" };
+var ALERT_LINK_OUTCOMES = {
+  confirm: { heading: "Your confirmation is in.", body: "It is processed within the hour, and your price alerts are on from today. Every alert email includes links to change or stop your alerts." },
+  unsubscribe: { heading: "Your stop request is in.", body: "It is processed within the hour. After that, no more alert emails are sent to you." },
+  manage: { heading: "Your alert list is on its way.", body: "We will email your current alerts to the address on file within the hour, with links to change or stop them." }
+};
+var ALERT_LINK_BAD = { heading: "That link did not work.", body: "It may be incomplete or too old. To confirm, change, or stop your alerts, email hancventures@gmail.com and it will be done the same day." };
+function alertTokenOk(token){
+  return typeof token === "string" && /^[0-9a-f]{32,128}$/i.test(token);
+}
 function parseAlertLinkHash(){
-  var m = /(confirm|alerts|unsubscribe)=([^&#]+)/i.exec(window.location.hash || "");
+  var m = /(confirm|alerts|unsubscribe)(?:=([^&#]*))?/i.exec(window.location.hash || "");
   if (!m) return null;
-  var token = m[2];
+  var token = m[2] || "";
   try { token = decodeURIComponent(token); } catch(e){}
-  if (!token) return null;
   return { token: token, mode: m[1].toLowerCase()==="confirm" ? "confirm" : (m[1].toLowerCase()==="unsubscribe" ? "unsubscribe" : "manage") };
 }
 function enterManage(link){
-  state.manage = { token: link.token, mode: link.mode };
+  state.manage = { token: link.token, mode: link.mode, status: "idle" };
   state.view = "manage"; state.detail = null;
   render();
   window.scrollTo(0,0);
   return true;
 }
+function alertLinkCard(heading, body){
+  return '<div class="panel" style="text-align:center"><h2>' + heading + '</h2><p class="dim" style="margin-top:8px">' + body + '</p></div>';
+}
+function submitAlertLink(mg){
+  mg.status = "sending";
+  var payload = {
+    "_subject": ALERT_LINK_SUBJECTS[mg.mode],
+    "Token": mg.token,
+    "Action": mg.mode
+  };
+  fetch(ALERT_SIGNUP_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      if (state.manage !== mg) return;
+      mg.status = (res.ok && data && (data.success===true || data.success==="true")) ? "done" : "failed";
+      if (state.view === "manage") renderManage();
+    });
+  }).catch(function(){
+    if (state.manage !== mg) return;
+    mg.status = "failed";
+    if (state.view === "manage") renderManage();
+  });
+}
 function renderManage(){
-  if (!state.manage){ state.view = "shop"; renderShop(); return; }
-  app.innerHTML = '<div class="panel" style="text-align:center"><h2>Alert links are handled by email right now</h2><p class="dim" style="margin-top:8px">To confirm, change, or stop your alerts, email <a href="mailto:hancventures@gmail.com">hancventures@gmail.com</a> and it will be done the same day.</p></div>';
+  var mg = state.manage;
+  if (!mg){ state.view = "shop"; renderShop(); return; }
+  if (!alertTokenOk(mg.token)){
+    app.innerHTML = alertLinkCard(ALERT_LINK_BAD.heading, ALERT_LINK_BAD.body);
+    return;
+  }
+  if (mg.status === "done"){
+    var out = ALERT_LINK_OUTCOMES[mg.mode];
+    app.innerHTML = alertLinkCard(out.heading, out.body);
+    return;
+  }
+  if (mg.status === "failed"){
+    app.innerHTML = alertLinkCard(ALERT_LINK_BAD.heading, ALERT_LINK_BAD.body);
+    return;
+  }
+  app.innerHTML = '<div class="panel" style="text-align:center"><p class="dim" role="status">Sending your request\u2026</p></div>';
+  if (mg.status === "idle") submitAlertLink(mg);
 }
 
 /* ---- My fit rules, as in the working app: saved in this browser ---- */
@@ -2317,7 +2375,7 @@ function dropsListHtml(){
 function renderDrops(){
   var h = '<div class="panel"><h2>Biggest drops this week</h2>';
   h += '<p class="dim" style="margin-top:6px">Drops recorded by our checks in the last 7 days, ranked by percentage drop against the previous recorded price, with the larger dollar drop breaking ties. A move counts as a drop only when it is at least 1 percent down or at least $2 down; a smaller move is recorded in the product\'s price history but is not listed here as a drop. Every price is the retailer\'s listed price, before tax, and every price is dated. One row per product, using its largest drop in the window, up to 25 products. On cards and sort labels, a drop means something else: below its regular price.</p>';
-  h += '<p class="dim" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">Do not want to keep checking this page? Open any product and set a price alert on its page. Alerts run by email: the signup opens your mail app with the alert filled in, and sending that email sets the alert up the same day, with no account and no password.</p>';
+  h += '<p class="dim" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">Do not want to keep checking this page? Open any product and set a price alert on its page: fill in the form on the product page and send the signup from the page. The alert is set up the same day, with no account and no password.</p>';
   h += dropsListHtml();
   h += '</div>';
   app.innerHTML = h;
@@ -3807,9 +3865,9 @@ function renderCoverage(){
 function renderPrivacy(){
   app.innerHTML = '<div class="panel"><h2>Privacy</h2>'
   + '<p>When you sign up for a price alert, this site collects your email address, an optional target price if you set one, and the products you chose alerts for. A build alert also saves the build you chose, so its total can be worked out again after each check.</p>'
-  + '<p>That information is used for one thing: sending the price alerts you asked for. Prices are read on a dated rotation and the full record is checked every Thursday, and alerts are worked out from those checks. Alerts are open now: sign up through the alert form on any product page, and you can add a target price if you want one. To stop your alerts, use the unsubscribe link in any alert email; it ends all of your alerts at once.</p>'
+  + '<p>That information is used for one thing: sending the price alerts you asked for. Prices are read on a dated rotation and the full record is checked every Thursday, and alerts are worked out from those checks. Alerts are open now: sign up through the alert form on any product page, and you can add a target price if you want one. To confirm your alerts, use the confirm link in the confirmation email. To stop your alerts, use the unsubscribe link in any alert email; it ends all of your alerts at once. Requests sent through those links are processed within the hour. If a link does not work, email hancventures@gmail.com and it will be done the same day.</p>'
   + '<p>Your email address is never sold, and it is not shared for marketing.</p>'
-  + '<p>Every alert email carries an unsubscribe link. Using it ends all of your alerts, product alerts and build alerts alike.</p>'
+  + '<p>Every alert email carries links to change or stop your alerts. Using the unsubscribe link ends all of your alerts, product alerts and build alerts alike, and link requests are processed within the hour.</p>'
   + '<p>Alert email is sent through Resend, an email delivery service.</p>'
   + '<p>You can also ask for your address to be deleted entirely. Use the Report an error form on any product page, say that you want your email address deleted, and include the address. The address and its alerts are then removed.</p>'
   + '<p>Questions about your alerts or this site can be sent to <a href="mailto:hancventures@gmail.com">hancventures@gmail.com</a>.</p>'
@@ -3960,7 +4018,7 @@ function syncProductHash(push){
 function applyHashToState(){
   var link = parseAlertLinkHash();
   if (link){
-    if (state.view==="manage" && state.manage && state.manage.token===link.token) return true;
+    if (state.view==="manage" && state.manage && state.manage.token===link.token && state.manage.mode===link.mode) return true;
     return enterManage(link);
   }
   if (/(?:^#|&)comparisons(?:&|$)/i.test(window.location.hash || "")){
