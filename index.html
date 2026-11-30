@@ -2228,7 +2228,7 @@ function renderHome(){
      that sat here are removed; the photo category cards below are the
      home page's only category index. Category pages keep their pills. */
   h += '<p class="positioning">For people who want the real price before they build. We read Canadian home gym stores daily, date every price, and we never sell the ranking.</p>';
-  h += '<h2 class="headline">Home gym prices at Canadian retailers, each one dated.</h2>';
+  h += '<h2 class="headline">Home gym prices at Canadian retailers.</h2>';
   h += '<p class="lede" style="font-size:1.02rem">'+PRODUCTS.length.toLocaleString("en-CA")+' products at Canadian retailers, read on a dated rotation. Every price is the retailer\'s listed price before tax, and every drop is measured against the product\'s own price history.</p>';
   h += '<div class="rblock"><p class="rhead">'+countText(RETAILERS.length)+' Canadian retailers tracked.</p><div class="rchips">';
   RETAILERS.forEach(function(r){ var dn = r==="Fitness Depot" ? "Fitness Depot (chain site)" : (r==="Fitness Depot Plus" ? "Fitness Depot Plus (Quebec)" : r); h += '<button type="button" class="rchip lg" data-retailer="'+esc(r)+'" aria-label="View everything tracked from '+esc(r)+'">'+esc(dn)+'</button>'; });
