@@ -457,7 +457,7 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
 .mbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .alert-callout{border:1.5px solid var(--red);background:var(--red-soft);border-radius:10px;padding:12px 14px;margin-top:14px}
 .alert-form label{display:block;font-weight:600;margin-top:12px}
-.alert-form input[type="email"],.alert-form input[type="number"]{width:100%;margin-top:4px;padding:9px;border:1px solid var(--border);border-radius:8px;font:inherit;background:#fff;color:var(--navy)}
+.alert-form input[type="email"],.alert-form input[type="number"],.alert-form select{width:100%;margin-top:4px;padding:9px;border:1px solid var(--border);border-radius:8px;font:inherit;background:#fff;color:var(--navy)}
 .alert-form .checkrow{display:flex;align-items:flex-start;gap:8px;margin-top:12px}
 .alert-form .checkrow input{margin-top:3px}
 .alert-form .checkrow label{margin-top:0;font-weight:500}
@@ -1859,35 +1859,38 @@ function catPillsHtml(home){
   return h;
 }
 
-/* ---- Price alerts by email: the signup opens the visitor's own mail app ---- */
-var ALERT_EMAIL = "hancventures@gmail.com";
-function alertMailtoHref(p, choiceText){
-  var subject = "Price alert: " + p.name;
-  var body = "Product: " + p.name + "\n"
-    + "Product page: https://canadahomegym.ca/#product=" + p.slug + "\n"
-    + "Alert me: " + choiceText;
-  return "mailto:" + ALERT_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-}
+/* ---- Price alert signup sending (Stage 2, Nov 30, 2026): the form on
+   this page sends the signup in the background to the form endpoint,
+   which delivers it as an email to the inbox the daily signup
+   processing reads. The submission carries the same subject and the
+   same Product, Product page, and Alert me fields that processing
+   reads, and the shopper email rides as the reply address and as the
+   Email field. The shopper sends no email and never leaves the page. ---- */
+var ALERT_SIGNUP_ENDPOINT = "https://formsubmit.co/ajax/hancventures@gmail.com";
+var ALERT_PROVINCES = [["AB","Alberta"],["BC","British Columbia"],["MB","Manitoba"],["NB","New Brunswick"],["NL","Newfoundland and Labrador"],["NS","Nova Scotia"],["NT","Northwest Territories"],["NU","Nunavut"],["ON","Ontario"],["PE","Prince Edward Island"],["QC","Quebec"],["SK","Saskatchewan"],["YT","Yukon"]];
 
 /* ---- Price alert signup form, the working app's AlertForm copy ---- */
 var alertFormSeq = 0;
 function alertFormHtml(p){
   alertFormSeq++;
+  var provOpts = "";
+  ALERT_PROVINCES.forEach(function(pr){ provOpts += '<option value="'+pr[0]+'"'+(pr[0]==="ON" ? " selected" : "")+'>'+pr[1]+' ('+pr[0]+')</option>'; });
   var u = "af"+alertFormSeq+"-"+p.slug;
   var h = '<form class="alert-form" data-alertform="'+esc(p.slug)+'" novalidate>';
-  h += '<p class="dim">Pick what to watch for below, and the button opens your mail app with the alert filled in for this product. Send that email from the address you want alerts sent to, and the alert is set up the same day.</p>';
+  h += '<p class="dim">Pick what to watch for below and add your email address, then send the signup from this page. The alert is set up the same day, and no account is needed.</p>';
   h += '<div class="checkrow"><input type="radio" id="'+u+'-drop" name="alerttype" value="drop" checked /><label for="'+u+'-drop">Alert me on any price drop</label></div>';
   h += '<div class="checkrow"><input type="radio" id="'+u+'-change" name="alerttype" value="change" /><label for="'+u+'-change">Alert me on any price change, rises included</label></div>';
   h += '<div class="checkrow"><input type="radio" id="'+u+'-targetpick" name="alerttype" value="target" /><label for="'+u+'-targetpick">Alert me at a target price</label></div>';
-  h += '<div class="frow2" data-targetwrap style="display:none"><label for="'+u+'-target">Target price (before tax)</label><input type="number" id="'+u+'-target" name="target" min="0" step="0.01" inputmode="decimal" placeholder="Target price in dollars, before tax" /><p class="dim" style="font-size:.88rem;margin-top:4px">The retailer\'s listed price, before tax. Tax is added at checkout and differs by province.</p></div>';
+  h += '<div class="frow2" data-targetwrap style="display:none"><label for="'+u+'-target">Target price (tax in)</label><input type="number" id="'+u+'-target" name="target" min="0" step="0.01" inputmode="decimal" placeholder="Target total in dollars, tax in" /><label for="'+u+'-province">Your province</label><select id="'+u+'-province" name="province">'+provOpts+'</select><p class="dim" style="font-size:.88rem;margin-top:4px">The total you want to pay, tax included. Prices on this site are shelf prices before tax, and the tax added at checkout differs by province.</p></div>';
   if (isOut(p)){
     h += '<div style="margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:12px"><div class="checkrow" style="margin-top:0"><input type="radio" id="'+u+'-bis" name="alerttype" value="stock" /><label for="'+u+'-bis">Email me when this is back in stock</label></div><p class="dim" style="font-size:.9rem;margin-top:6px">This product is recorded out of stock. A back in stock alert emails you once when a check records it back in stock, then it ends. Stock is what the retailer\u2019s page stated at the last check, not a promise of live availability.</p></div>';
   }
+  h += '<div><label for="'+u+'-email">Email address</label><input type="email" id="'+u+'-email" name="email" autocomplete="email" placeholder="you@example.ca" /></div>';
   h += '<p class="dim" style="margin-top:12px">Prices are read on a dated rotation, and alert emails go out after a check that finds a change. You are also told if this product comes back in stock.</p>';
   h += '<p style="margin-top:8px"><b>We email only the alerts you ask for. To change or stop an alert, email hancventures@gmail.com.</b></p>';
   h += '<p class="alert-err" role="alert" style="display:none"></p>';
   h += '<p class="alert-status" role="status" style="display:none;margin-top:12px"></p>';
-  h += '<p style="margin-top:12px"><button type="submit" class="btn primary block">Open my mail app with this alert</button></p>';
+  h += '<p style="margin-top:12px"><button type="submit" class="btn primary block">Set up this alert</button></p>';
   h += '</form>';
   return h;
 }
@@ -4089,32 +4092,68 @@ document.addEventListener("submit", function(e){
   var slug = form.getAttribute("data-alertform");
   var p = bySlug(slug); if (!p) return;
   var targetEl = form.querySelector('[name="target"]');
+  var provinceEl = form.querySelector('[name="province"]');
+  var emailEl = form.querySelector('[name="email"]');
   var typeEl = form.querySelector('[name="alerttype"]:checked');
   var errEl = form.querySelector(".alert-err");
   var statusEl = form.querySelector(".alert-status");
+  var btn = form.querySelector('button[type="submit"]');
   function fail(msg){ if (errEl){ errEl.textContent = msg; errEl.style.display = "block"; } }
+  function sendFailed(){
+    if (btn){ btn.disabled = false; btn.textContent = "Set up this alert"; }
+    if (statusEl){
+      statusEl.innerHTML = 'That signup did not send. Try again, or email <a href="mailto:hancventures@gmail.com">hancventures@gmail.com</a> with the product name and the alert you want, and it will be set up the same day.';
+      statusEl.style.display = "block";
+    }
+  }
   var type = typeEl ? typeEl.value : "drop";
-  var choiceText = "";
+  var alertMe = "";
   if (type==="stock"){
-    choiceText = "When this product is back in stock";
+    alertMe = "back in stock";
   } else if (type==="target"){
     var raw = targetEl ? targetEl.value.trim() : "";
-    if (!raw){ fail("Add your target price, or pick any price drop above."); return; }
+    if (!raw){ fail("Add your target price, or pick one of the choices above."); return; }
     var tc = Math.round(parseFloat(raw)*100);
-    if (!isFinite(tc) || tc<=0){ fail("Check the target and try again, or pick any price drop above."); return; }
-    choiceText = "When the shelf price drops below " + cad(tc);
+    if (!isFinite(tc) || tc<=0){ fail("Check the target price and try again, or pick one of the choices above."); return; }
+    var prov = provinceEl ? provinceEl.value : "ON";
+    alertMe = "target price " + cad(tc) + " tax in (" + prov + ")";
   } else if (type==="change"){
-    choiceText = "On any price change, rises included";
+    alertMe = "any price change";
   } else {
-    choiceText = "On any price drop";
+    alertMe = "any price drop";
   }
+  var email = emailEl ? emailEl.value.trim() : "";
+  if (!email || email.indexOf("@")<1 || email.indexOf(".")<0){ fail("Add your email address so the alert has somewhere to go."); return; }
   if (errEl) errEl.style.display = "none";
-  var href = alertMailtoHref(p, choiceText);
-  if (statusEl){
-    statusEl.innerHTML = 'Your mail app should open with the alert filled in. If it did not open, <a href="'+esc(href)+'">open the filled in email here</a>. Send that email and the alert is set up the same day.';
-    statusEl.style.display = "block";
-  }
-  window.location.href = href;
+  if (statusEl) statusEl.style.display = "none";
+  if (btn){ btn.disabled = true; btn.textContent = "Sending…"; }
+  var payload = {
+    "_subject": "Price alert: " + p.name,
+    "_replyto": email,
+    "Product": p.name,
+    "Product page": "https://canadahomegym.ca/#product=" + p.slug,
+    "Alert me": alertMe,
+    "Email": email
+  };
+  fetch(ALERT_SIGNUP_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      if (res.ok && data && (data.success===true || data.success==="true")){
+        var done = document.createElement("div");
+        done.className = "alert-done";
+        done.setAttribute("role", "status");
+        done.innerHTML = "<b>Signup received.</b> Your price alert for " + esc(p.name) + " will be set up the same day, and a confirmation email follows once it is set up.";
+        form.replaceWith(done);
+      } else {
+        sendFailed();
+      }
+    });
+  }).catch(function(){
+    sendFailed();
+  });
 });
 
 document.addEventListener("change", function(e){
