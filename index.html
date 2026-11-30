@@ -1911,6 +1911,7 @@ var ALERT_LINK_OUTCOMES = {
   manage: { heading: "Your alert list is on its way.", body: "We will email your current alerts to the address on file within the hour, with links to change or stop them." }
 };
 var ALERT_LINK_BAD = { heading: "That link did not work.", body: "It may be incomplete or too old. To confirm, change, or stop your alerts, email hancventures@gmail.com and it will be done the same day." };
+var ALERT_LINK_SLOW_BODY = "Still sending. The service that carries these requests is slow today. Keep this page open and your answer will appear here. If it does not, email hancventures@gmail.com and it will be done the same day.";
 function alertTokenOk(token){
   return typeof token === "string" && /^[0-9a-f]{32,128}$/i.test(token);
 }
@@ -1933,22 +1934,31 @@ function alertLinkCard(heading, body){
 }
 function submitAlertLink(mg){
   mg.status = "sending";
+  mg.slow = false;
   var payload = {
     "_subject": ALERT_LINK_SUBJECTS[mg.mode],
     "Token": mg.token,
     "Action": mg.mode
   };
+  var slowTimer = setTimeout(function(){
+    if (state.manage !== mg) return;
+    if (mg.status !== "sending") return;
+    mg.slow = true;
+    if (state.view === "manage") renderManage();
+  }, 10000);
   fetch(ALERT_SIGNUP_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify(payload)
   }).then(function(res){
     return res.json().catch(function(){ return null; }).then(function(data){
+      clearTimeout(slowTimer);
       if (state.manage !== mg) return;
       mg.status = (res.ok && data && (data.success===true || data.success==="true")) ? "done" : "failed";
       if (state.view === "manage") renderManage();
     });
   }).catch(function(){
+    clearTimeout(slowTimer);
     if (state.manage !== mg) return;
     mg.status = "failed";
     if (state.view === "manage") renderManage();
@@ -1970,7 +1980,7 @@ function renderManage(){
     app.innerHTML = alertLinkCard(ALERT_LINK_BAD.heading, ALERT_LINK_BAD.body);
     return;
   }
-  app.innerHTML = '<div class="panel" style="text-align:center"><p class="dim" role="status">Sending your request\u2026</p></div>';
+  app.innerHTML = '<div class="panel" style="text-align:center"><p class="dim" role="status">Sending your request\u2026</p>' + (mg.slow ? '<p class="dim" style="margin-top:8px">' + ALERT_LINK_SLOW_BODY + '</p>' : '') + '</div>';
   if (mg.status === "idle") submitAlertLink(mg);
 }
 
