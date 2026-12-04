@@ -1715,10 +1715,10 @@ function cmpBaseline(p, f){
   return sourceBaseline((p.features||[]).filter(function(x){ return sectionKeyOf(x)===k; }));
 }
 var VERDICT_REASONS = {
-  "ascend-sm-900": "At $1,999 it is in stock at the last check and $900 under the Force USA G4.",
-  "force-usa-g4": "At $2,899, $1,100 under the $3,999 regular price, with free shipping on orders over $2,000.",
-  "ironax-all-in-one-trainer": "It is $2,999 while the Ascend covers the same job for $1,000 less.",
-  "altas-al-3059": "$2,252.50 is its standing sale price rather than a fresh drop, so there is no timing gain in buying today."
+  "ascend-sm-900": "At $1,999 it sits $500 under the $2,499 compare-at price, in stock on the Nov 12 check, and ships within 5 business days. If you were already choosing between these trainers, this is the buy on this board.",
+  "force-usa-g4": "At $2,899 it sits $1,100 under the crossed-out $3,999 price, listed as 28 percent off and in stock on the Dec 4 check. If this is the trainer you want, this is a buy price on the first recorded check. History starts here, so later checks will show whether it goes lower.",
+  "ironax-all-in-one-trainer": "The Nov 12 check shows $2,999, which is $2,000 under the listed $4,999 regular price. That is the first price recorded on this watch, so there is no earlier history here to prove it is a low. Pay it if you need a trainer now. If you can wait, the next checks will show whether this price holds or drops.",
+  "altas-al-3059": "It has sat $397.50 under its $2,650 base price since Nov 12, 2026, so its sale price is effectively its price. Pay $2,252.50 if you need it now. Do not rush thinking the deal ends soon. A real drop would be a move under $2,252.50."
 };
 function verdictBlockText(p){
   var checks = p.checks || [];
