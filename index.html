@@ -125,6 +125,16 @@
 
   /* Product cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:14px}
+  /* Shop pagination (Dec 4, 2026): 24 products per page in the Shop listings */
+  .shop-pager{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:center;margin:20px 0 6px}
+  .shop-pager .pagebtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:700;cursor:pointer}
+  .shop-pager .pagebtn:hover{background:var(--surface-alt)}
+  .shop-pager .pagebtn.current{background:var(--navy);border-color:var(--navy);color:#fff}
+  .shop-pager .pagebtn:disabled{opacity:.45;cursor:default}
+  .shop-pager .pagebtn:disabled:hover{background:var(--surface)}
+  .shop-pager .pager-status{font-weight:700;font-size:.92rem;margin:0 .35rem}
+  .shop-pager .pager-ellipsis{color:var(--dim);font-weight:700;padding:0 .1rem}
+  .pager-range{font-weight:700;text-align:center;margin:16px 0 0}
   .card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:14px;display:flex;flex-direction:column}
   .card .photo{aspect-ratio:1/1;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;margin-bottom:10px}
   .card .photo img{width:100%;height:100%;object-fit:contain}
@@ -622,7 +632,7 @@ function retailersList(){
 }
 var RETAILERS = retailersList();
 
-var state = { view:"shop", cat:"all", query:"", sort:"default", detail:null, detailFrom:"shop", retailer:null, guide:null, tray:[], trayNote:"", roomSqft:200, histRange:"all", histShowAll:false, histSlug:null,
+var state = { view:"shop", cat:"all", query:"", sort:"default", shopPage:1, shopPageKey:"", detail:null, detailFrom:"shop", retailer:null, guide:null, tray:[], trayNote:"", roomSqft:200, histRange:"all", histShowAll:false, histSlug:null,
   light:{maxPrice:"",inStockOnly:false,maxHeight:"",minThickness:"",delivery:""}, lightOpen:false,
   tf:{maxHeight:"",maxWidth:"",maxDepth:"",maxPrice:"",minResistance:"",mustHave:[],inStockOnly:false,delivery:""}, tfOpen:false,
   cmpSort:"default", cmpHow:false, genHow:false, filtersOpen:false, fullCmp:false, cmpPicks:null, cmpDiff:{}, cmpCol:{}, cmpPageHow:false, cmpExampleCat:"trainers", genPicks:null,
@@ -1796,12 +1806,63 @@ function cardHtml(p){
   h += '</article>';
   return h;
 }
+/* ---- Shop pagination (Dec 4, 2026): the Shop listings render 24
+   products per page. Search, filters and sort always run over the
+   whole catalogue first; only the filtered, sorted result is sliced
+   into pages, so the counts a shopper sees stay the true filtered
+   counts. The page key is a signature of everything that can change
+   the result (view, category, retailer, search, sort, filters, fit):
+   when it changes, the listing resets to page 1. Stepping to another
+   page keeps the key, so it never resets mid-browse. ---- */
+var SHOP_PAGE_SIZE = 24;
+function shopPageKey(){
+  return [state.view, state.cat||"", state.retailer||"", state.retailerCat||"", state.query||"", state.sort||"", state.retailerSort||"", state.retailerStock?"1":"", JSON.stringify(state.light||{}), JSON.stringify(state.tf||{}), JSON.stringify(state.fit||{})].join("|");
+}
+function shopPageSlice(list){
+  var key = shopPageKey();
+  if (state.shopPageKey !== key){ state.shopPageKey = key; state.shopPage = 1; }
+  var pages = Math.max(1, Math.ceil(list.length/SHOP_PAGE_SIZE));
+  if (!(state.shopPage>=1)) state.shopPage = 1;
+  if (state.shopPage>pages) state.shopPage = pages;
+  var start = (state.shopPage-1)*SHOP_PAGE_SIZE;
+  return list.slice(start, start+SHOP_PAGE_SIZE);
+}
+function shopPagerHtml(total){
+  var pages = Math.ceil(total/SHOP_PAGE_SIZE);
+  if (pages<=1) return "";
+  var cur = state.shopPage;
+  if (cur<1) cur = 1; if (cur>pages) cur = pages;
+  var start = (cur-1)*SHOP_PAGE_SIZE+1, end = Math.min(total, cur*SHOP_PAGE_SIZE);
+  var h = '<p class="pager-range" role="status">Showing '+start+'\u2013'+end+' of '+total+' product'+(total===1?"":"s")+'</p>';
+  h += '<nav class="shop-pager" aria-label="Shop pages">';
+  h += '<button type="button" class="pagebtn" data-shoppage="'+(cur-1)+'"'+(cur<=1?' disabled aria-disabled="true"':'')+' aria-label="Previous page">\u2190 Previous</button>';
+  var nums = [];
+  for (var n=1;n<=pages;n++){ if (n===1||n===pages||(n>=cur-2&&n<=cur+2)) nums.push(n); }
+  var last = 0;
+  nums.forEach(function(n){
+    if (last && n>last+1) h += '<span class="pager-ellipsis" aria-hidden="true">\u2026</span>';
+    if (n===cur) h += '<button type="button" class="pagebtn current" data-shoppage="'+n+'" aria-current="page" aria-label="Page '+n+', current page">'+n+'</button>';
+    else h += '<button type="button" class="pagebtn" data-shoppage="'+n+'" aria-label="Page '+n+'">'+n+'</button>';
+    last = n;
+  });
+  h += '<span class="pager-status" aria-hidden="true">Page '+cur+' of '+pages+'</span>';
+  h += '<button type="button" class="pagebtn" data-shoppage="'+(cur+1)+'"'+(cur>=pages?' disabled aria-disabled="true"':'')+' aria-label="Next page">Next \u2192</button>';
+  h += '</nav>';
+  return h;
+}
+function pagedGridHtml(list){
+  if (!list.length) return '<p>No products match.</p>';
+  return '<div class="grid">'+shopPageSlice(list).map(cardHtml).join("")+'</div>' + shopPagerHtml(list.length);
+}
 function gridHtml(list){
   if (!list.length) return '<p>No products match.</p>';
   return '<div class="grid">'+list.map(cardHtml).join("")+'</div>';
 }
 function groupedGridHtml(list, pub){
-  var groups = groupsOf(list, pub);
+  var total = list.length;
+  var fullTotals = {};
+  groupsOf(list, pub).forEach(function(g){ fullTotals[g.key] = g.items.length; });
+  var groups = groupsOf(shopPageSlice(list), pub);
   var h = "";
   groups.forEach(function(g){
     var id = "grp-" + g.key.toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -1818,13 +1879,15 @@ function groupedGridHtml(list, pub){
       });
     }
     if (isPlateSection && state.sort==="default") items = sortPlateItems(items);
-    h += '<section class="grp" aria-label="'+esc(g.key)+'" id="'+id+'"><div class="subband"><h3>'+esc(g.key)+' <span class="subcount">\u00b7 '+items.length+' product'+(items.length>1?"s":"")+'</span></h3></div>';
+    var gTotal = fullTotals[g.key]!=null ? fullTotals[g.key] : items.length;
+    h += '<section class="grp" aria-label="'+esc(g.key)+'" id="'+id+'"><div class="subband"><h3>'+esc(g.key)+' <span class="subcount">\u00b7 '+gTotal+' product'+(gTotal>1?"s":"")+'</span></h3></div>';
     if (isFixedGroup && state.sort==="default") h += '<p class="dim" style="margin:8px 0 0">Lines with a recorded price per pound are shown first, lowest rate first. Lines with no recorded rate follow, lowest price first.</p>';
     if (isPlateSection && state.sort==="default") h += '<p class="dim" style="margin:8px 0 0">Lines with a recorded price per pound are shown first, lowest rate first. The remaining lines and sets follow, lowest price first.</p>';
     h += '<div class="grid">';
     items.forEach(function(p){ h += cardHtml(p); });
     h += '</div></section>';
   });
+  h += shopPagerHtml(total);
   return h;
 }
 function subcatChipsHtml(list, pub){
@@ -2428,10 +2491,10 @@ function renderRetailer(){
   var stockF = {maxPrice:"",inStockOnly:true,maxHeight:"",minThickness:"",delivery:""};
   function listHtml(list){
     var sorted = applySort(list, state.retailerSort);
-    if (!state.retailerStock) return gridHtml(sorted);
+    if (!state.retailerStock) return pagedGridHtml(sorted);
     var part = partitionBy(sorted, evaluateLightFilters, stockF);
     var out = '<p class="fsum" role="status">'+part.matched.length+' of '+sorted.length+' match \u00b7 '+part.unknown.length+' cannot be confirmed \u00b7 '+part.out+' filtered out</p>';
-    if (part.matched.length) out += gridHtml(part.matched);
+    if (part.matched.length) out += pagedGridHtml(part.matched);
     else if (!part.unknown.length) out += '<div class="panel"><p><b>No products match all the set filters.</b></p><p class="dim">Loosen a filter or clear them all to see the full list.</p></div>';
     out += cannotConfirmHtml(part.unknown, sorted.length);
     return out;
@@ -2486,9 +2549,9 @@ function renderSearch(){
     if (fitOn){
       var spart = applyFitPartition({ matched:list, unknown:[], out:0 });
       h += '<p class="fsum" role="status">'+spart.matched.length+' of '+list.length+' match \u00b7 '+spart.unknown.length+' cannot be confirmed \u00b7 0 filtered out</p>';
-      if (spart.matched.length) h += gridHtml(spart.matched);
+      if (spart.matched.length) h += pagedGridHtml(spart.matched);
       h += cannotConfirmHtml(spart.unknown, list.length);
-    } else h += gridHtml(list);
+    } else h += pagedGridHtml(list);
   }
   else {
     h += '<div class="panel"><p><b>Nothing on the watch matches \u201c'+esc(state.query.trim())+'\u201d.</b></p><p class="dim">The closest categories on the watch are:</p><div class="chiprow">';
@@ -2664,7 +2727,7 @@ function renderCategory(){
   if (showFit && state.fitOpen) h += myFitPanelHtml("cat", fitMovedCount(items, isTrainers ? "full" : "light", f));
   if (active || fitOn) h += '<p class="fsum" role="status">'+part.matched.length+' of '+items.length+' match \u00b7 '+part.unknown.length+' cannot be confirmed \u00b7 '+part.out+' filtered out</p>';
   if (!shown.length && !part.unknown.length) h += '<div class="panel"><p><b>No products match all the set filters.</b></p><p class="dim">Loosen a filter or clear them all to see the full category.</p></div>';
-  else if (cat==="flooring") h += gridHtml(shown);
+  else if (cat==="flooring") h += pagedGridHtml(shown);
   else h += groupedGridHtml(shown, cat);
   h += cannotConfirmHtml(part.unknown, items.length);
   if (cat==="flooring") h += flooringCalcHtml();
@@ -4045,9 +4108,10 @@ window.addEventListener("popstate", function(){ applyHashToState(); });
 window.addEventListener("hashchange", function(){ applyHashToState(); });
 
 document.addEventListener("click", function(e){
-  var t = e.target.closest("[data-brand],[data-nav],[data-open],[data-tray],[data-cat],[data-guide],[data-backpill],[data-retailer],[data-clearretailer],[data-clearsearch],[data-retailercat],[data-retailerback],[data-searchall],[data-subcat],[data-fchip],[data-fdelivery],[data-fstock],[data-fclear],[data-filters],[data-tfdelivery],[data-tfstock],[data-musthave],[data-cmpHow],[data-genHow],[data-cmpPageHow],[data-fullcmp],[data-cardalert],[data-alertscroll],[data-alertstock],[data-openalert],[data-sidebyside],[data-fit],[data-fitclear],[data-retrycatalogue],[data-histrange],[data-histall]");
+  var t = e.target.closest("[data-brand],[data-nav],[data-open],[data-tray],[data-cat],[data-guide],[data-backpill],[data-retailer],[data-clearretailer],[data-clearsearch],[data-retailercat],[data-retailerback],[data-searchall],[data-subcat],[data-fchip],[data-fdelivery],[data-fstock],[data-fclear],[data-filters],[data-tfdelivery],[data-tfstock],[data-musthave],[data-cmpHow],[data-genHow],[data-cmpPageHow],[data-fullcmp],[data-cardalert],[data-alertscroll],[data-alertstock],[data-openalert],[data-sidebyside],[data-fit],[data-fitclear],[data-retrycatalogue],[data-histrange],[data-histall],[data-shoppage]");
   if (!t) return;
-  if (t.hasAttribute("data-brand")){ e.preventDefault(); state.view = "shop"; state.cat = "all"; state.query = ""; state.retailer = null; state.guide = null; state.detail = null; syncProductHash(true); render(); window.scrollTo(0,0); }
+  if (t.hasAttribute("data-shoppage")){ if (t.disabled) return; var pg = parseInt(t.getAttribute("data-shoppage"),10); if (pg>=1 && pg!==state.shopPage){ state.shopPage = pg; render(); window.scrollTo(0,0); } }
+  else if (t.hasAttribute("data-brand")){ e.preventDefault(); state.view = "shop"; state.cat = "all"; state.query = ""; state.retailer = null; state.guide = null; state.detail = null; syncProductHash(true); render(); window.scrollTo(0,0); }
   else if (t.hasAttribute("data-fullcmp")){ state.fullCmp = true; render(); }
   else if (t.hasAttribute("data-histrange")){ state.histRange = t.getAttribute("data-histrange"); render(); }
   else if (t.hasAttribute("data-histall")){ state.histShowAll = !state.histShowAll; render(); }
