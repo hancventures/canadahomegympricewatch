@@ -2978,7 +2978,7 @@ function renderCategory(){
   if (showFit && state.fitOpen) h += myFitPanelHtml("cat", fitMovedCount(items, isTrainers ? "full" : "light", f));
   if (active || fitOn) h += '<p class="fsum" role="status">'+part.matched.length+' of '+items.length+' match \u00b7 '+part.unknown.length+' cannot be confirmed \u00b7 '+part.out+' filtered out</p>';
   if (!shown.length && !part.unknown.length) h += '<div class="panel"><p><b>No products match all the set filters.</b></p><p class="dim">Loosen a filter or clear them all to see the full category.</p></div>';
-  else if (cat==="flooring") h += pagedGridHtml(shown);
+  else if (!state.subcat) h += pagedGridHtml(shown);
   else h += groupedGridHtml(shown, cat);
   h += cannotConfirmHtml(part.unknown, items.length);
   if (cat==="flooring") h += flooringCalcHtml();
