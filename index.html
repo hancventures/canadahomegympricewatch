@@ -319,6 +319,7 @@
 .subchips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0 .2rem}
 .subchip{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:999px;padding:.3rem .65rem;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
 .subchip:hover{background:var(--surface-alt)}
+.subchip.current{background:var(--navy);border-color:var(--navy);color:#fff}
 .retchips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 .2rem}
 .retchip{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.45rem .9rem;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .retchip.current{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -632,7 +633,7 @@ function retailersList(){
 }
 var RETAILERS = retailersList();
 
-var state = { view:"shop", cat:"all", query:"", sort:"default", shopPage:1, shopPageKey:"", detail:null, detailFrom:"shop", retailer:null, guide:null, tray:[], trayNote:"", roomSqft:200, histRange:"all", histShowAll:false, histSlug:null,
+var state = { view:"shop", cat:"all", subcat:null, query:"", sort:"default", shopPage:1, shopPageKey:"", detail:null, detailFrom:"shop", retailer:null, guide:null, tray:[], trayNote:"", roomSqft:200, histRange:"all", histShowAll:false, histSlug:null,
   light:{maxPrice:"",inStockOnly:false,maxHeight:"",minThickness:"",delivery:""}, lightOpen:false,
   tf:{maxHeight:"",maxWidth:"",maxDepth:"",maxPrice:"",minResistance:"",mustHave:[],inStockOnly:false,delivery:""}, tfOpen:false,
   cmpSort:"default", cmpHow:false, genHow:false, filtersOpen:false, fullCmp:false, cmpPicks:null, cmpDiff:{}, cmpCol:{}, cmpPageHow:false, cmpExampleCat:"trainers", genPicks:null,
@@ -2051,7 +2052,7 @@ function cardHtml(p){
    page keeps the key, so it never resets mid-browse. ---- */
 var SHOP_PAGE_SIZE = 24;
 function shopPageKey(){
-  return [state.view, state.cat||"", state.retailer||"", state.retailerCat||"", state.query||"", state.sort||"", state.retailerSort||"", state.retailerStock?"1":"", JSON.stringify(state.light||{}), JSON.stringify(state.tf||{}), JSON.stringify(state.fit||{})].join("|");
+  return [state.view, state.cat||"", state.subcat||"", state.retailer||"", state.retailerCat||"", state.query||"", state.sort||"", state.retailerSort||"", state.retailerStock?"1":"", JSON.stringify(state.light||{}), JSON.stringify(state.tf||{}), JSON.stringify(state.fit||{})].join("|");
 }
 function shopPageSlice(list){
   var key = shopPageKey();
@@ -2130,8 +2131,8 @@ function subcatChipsHtml(list, pub){
   if (groups.length<2) return "";
   var h = '<nav class="subchips" aria-label="Subcategories">';
   groups.forEach(function(g){
-    var id = "grp-" + g.key.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-    h += '<button type="button" class="subchip" data-subcat="'+id+'" aria-label="Go to '+esc(g.key)+', '+g.items.length+' products">'+esc(g.key)+' \u00b7 '+g.items.length+'</button>';
+    var cur = state.subcat===g.key;
+    h += '<button type="button" class="subchip'+(cur?" current":"")+'" data-subcat="'+esc(g.key)+'" aria-pressed="'+(cur?"true":"false")+'" aria-label="Go to '+esc(g.key)+', '+g.items.length+' products">'+esc(g.key)+' \u00b7 '+g.items.length+'</button>';
   });
   h += '</nav>';
   return h;
@@ -2962,11 +2963,13 @@ function renderCategory(){
   if (showFit) part = applyFitPartition(part);
   var fitOn = showFit && fitRulesActive(state.fit);
   var shown = applySort(part.matched, state.sort);
+  if (state.subcat) shown = shown.filter(function(p){ return groupOf(p)===state.subcat; });
   var h = shopSearchHtml();
   h += catPillsHtml(false);
-  h += '<div class="panel" style="margin-top:14px"><h2>'+esc(catName(cat))+'</h2>';
+  var headCount = state.subcat ? shown.length : items.length;
+  h += '<div class="panel" style="margin-top:14px"><h2>'+esc(state.subcat ? state.subcat : catName(cat))+'</h2>';
   h += '<p class="dim">'+esc(catBlurb(cat))+'</p>';
-  h += '<p class="dim">'+items.length+' product'+(items.length===1?"":"s")+' tracked. Listed prices in CAD, before tax.</p></div>';
+  h += '<p class="dim">'+headCount+' product'+(headCount===1?"":"s")+' tracked. Listed prices in CAD, before tax.</p></div>';
   h += subcatChipsHtml(items, cat);
   h += '<div class="cattools"><button type="button" class="btn" data-filters="1" aria-expanded="'+state.filtersOpen+'">Filters'+(active?" (on)":"")+'</button>'
      + (showFit ? '<button type="button" class="btn" data-fit="1" aria-expanded="'+state.fitOpen+'" aria-label="My fit rules for this category">My fit'+(fitOn?" (on)":"")+'</button>' : '')
@@ -4403,7 +4406,7 @@ document.addEventListener("click", function(e){
     render();
   }
   else if (t.hasAttribute("data-cat")){
-    state.cat = t.getAttribute("data-cat"); state.retailer = null; state.retailerCat = null; state.query = ""; var hqCat = document.getElementById("hq"); if (hqCat) hqCat.value = ""; state.sort = "default";
+    state.cat = t.getAttribute("data-cat"); state.retailer = null; state.retailerCat = null; state.query = ""; state.subcat = null; var hqCat = document.getElementById("hq"); if (hqCat) hqCat.value = ""; state.sort = "default";
     state.light = {maxPrice:"",inStockOnly:false,maxHeight:"",minThickness:"",delivery:""};
     state.tf = {maxHeight:"",maxWidth:"",maxDepth:"",maxPrice:"",minResistance:"",mustHave:[],inStockOnly:false,delivery:""};
     state.filtersOpen = false;
@@ -4413,8 +4416,9 @@ document.addEventListener("click", function(e){
   }
   else if (t.hasAttribute("data-guide")){ state.guide = t.getAttribute("data-guide"); if (state.view!=="guides") state.view="guides"; state.detail = null; syncProductHash(true); render(); window.scrollTo(0,0); }
   else if (t.hasAttribute("data-subcat")){
-    var el = document.getElementById(t.getAttribute("data-subcat"));
-    if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    var sc = t.getAttribute("data-subcat");
+    state.subcat = (state.subcat===sc) ? null : sc;
+    render(); window.scrollTo(0,0);
   }
   else if (t.hasAttribute("data-filters")){
     if (t.getAttribute("data-filters")==="tf") state.tfOpen = !state.tfOpen; else state.filtersOpen = !state.filtersOpen;
@@ -4543,7 +4547,7 @@ document.addEventListener("change", function(e){
 document.addEventListener("input", function(e){
   var inp = e.target;
   if (!inp || inp.id!=="hq") return;
-  state.query = inp.value;
+  state.query = inp.value; state.subcat = null;
   /* Search scoping (Nov 18, 2026, ported from the working app): while a retailer view is open, the search scopes to that retailer; the retailer is left in place here, and the Search the whole catalogue control in the retailer view is what clears it. */
   if (state.view!=="shop"){ state.view="shop"; state.detail=null; state.guide=null; syncProductHash(true); }
   render();

@@ -32,6 +32,16 @@
      5. The Shop view renders 24 cards on page 1 with a working
         pager: clicking page 2 renders the next 24 and the range
         line moves to Showing 25 onward.
+     6. Subcategory chips filter (added Dec 6, 2026, after the
+        Dec 4 pagination build silently broke them: the chips were
+        scroll anchors to per group sections, and pagination
+        renders only the current page slice's sections, so most
+        chips scrolled to an element that does not exist and the
+        click did nothing). In Strength staples, clicking the
+        Flat benches chip must narrow the rendered list to that
+        subcategory's recorded count, update the heading and the
+        tracked count line to the filtered set, and mark the chip
+        active; clicking it again must restore the full category.
 
    Usage:
      node render-gate.js [candidate]
@@ -321,6 +331,46 @@ async function main() {
     }
   }
   report(pagerOk, "shop view", shopDetail);
+
+  /* ---- Check 6: subcategory chips filter the category list ---- */
+  const staplesTotal = products.filter(p => p.pub === "staples").length;
+  w.eval('state.view="shop"; state.cat="staples"; state.retailer=null; state.query="";' +
+    ' if ("subcat" in state) state.subcat=null; state.shopPage=1; state.shopPageKey=null; render();');
+  const chips = Array.from(doc.querySelectorAll(".subchip"));
+  const flatChip = chips.find(c => /Flat benches/.test(c.textContent));
+  let chipOk = false;
+  let chipDetail = "staples category (" + staplesTotal + " products): " + chips.length + " chips rendered";
+  if (!flatChip) {
+    chipDetail += "; no Flat benches chip found";
+  } else {
+    const m = flatChip.textContent.match(/·\s*(\d+)/);
+    const want = m ? parseInt(m[1], 10) : null;
+    const headBefore = (doc.querySelector(".panel h2") || {}).textContent || "";
+    flatChip.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    await sleep(30);
+    const cardsF = doc.querySelectorAll("#app article.card").length;
+    const headAfter = (doc.querySelector(".panel h2") || {}).textContent || "";
+    const countLine = Array.from(doc.querySelectorAll(".panel p")).map(p => p.textContent).find(t => /products? tracked/.test(t)) || "";
+    /* The render rebuilds the DOM, so the chip element held from
+       before the click is detached; re-query it to judge its state. */
+    const chipNow = Array.from(doc.querySelectorAll(".subchip")).find(c => /Flat benches/.test(c.textContent));
+    const active = !!chipNow && (chipNow.classList.contains("current") || chipNow.getAttribute("aria-pressed") === "true");
+    chipDetail += "; before heading " + JSON.stringify(headBefore.trim()) +
+      "; chip count " + want + "; after: cards " + cardsF + ", heading " + JSON.stringify(headAfter.trim()) +
+      ", count line " + JSON.stringify(countLine.trim()) + ", chip active " + (active ? "yes" : "no");
+    chipOk = want !== null && cardsF === want && /Flat benches/.test(headAfter) &&
+      new RegExp("^" + want + " products? tracked").test(countLine.trim()) && active;
+    if (chipOk) {
+      chipNow.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+      await sleep(30);
+      const cardsBack = doc.querySelectorAll("#app article.card").length;
+      const countBack = Array.from(doc.querySelectorAll(".panel p")).map(p => p.textContent).find(t => /products? tracked/.test(t)) || "";
+      const restored = cardsBack === 24 && new RegExp("^" + staplesTotal + " products? tracked").test(countBack.trim());
+      chipDetail += "; second click restores: cards " + cardsBack + ", count line " + JSON.stringify(countBack.trim());
+      chipOk = restored;
+    }
+  }
+  report(chipOk, "subcategory chip filter", chipDetail);
 
   const failed = results.filter(r => !r.ok);
   console.log("render gate: " + (results.length - failed.length) + "/" + results.length + " checks passed" +
