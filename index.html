@@ -3189,6 +3189,54 @@ function priceMovePrintable(chrono, i){
   if (diff < 0 && (prev.price_cents - cur.price_cents) * 100 >= prev.price_cents * 40 && !(next != null && next.price_cents === cur.price_cents)) return false;
   return true;
 }
+/* Settled reads for the change log (Dec 7, 2026): the recorded checks
+   collapse to one settled read per date. A correction check settles
+   its date; failing that, the latest full or pulse page read does;
+   failing that, the date's feed read stands, marked provisional. A
+   provisional feed read drops when the next governing settled read
+   (full, pulse or correction) after it reads a different price or a
+   different short stock label; it stands when that read confirms it,
+   and while no governing read follows it yet. A settled read also
+   drops when the settled read immediately after it is a correction
+   dated within two days that restates a different price or stock
+   label: the correction overrode it, and the correction itself stays.
+   Presentation only: the recorded checks are never altered, and the
+   summary, chart and See all checks keep using every recorded check. */
+function settledChangeReads(chrono){
+  var groups = [], gidx = {};
+  chrono.forEach(function(c){
+    var k = c.checked_date;
+    if (!(k in gidx)){ gidx[k] = groups.length; groups.push([]); }
+    groups[gidx[k]].push(c);
+  });
+  var settled = groups.map(function(g){
+    var corr = null, page = null, feed = null;
+    g.forEach(function(c){
+      if (c.check_kind==="correction") corr = c;
+      else if (c.check_kind==="full" || c.check_kind==="pulse") page = c;
+      else if (c.check_kind==="feed") feed = c;
+    });
+    if (corr) return { c:corr, prov:false };
+    if (page) return { c:page, prov:false };
+    if (feed) return { c:feed, prov:true };
+    return { c:g[g.length-1], prov:false };
+  });
+  settled = settled.filter(function(s, idx){
+    if (!s.prov) return true;
+    for (var j=idx+1; j<settled.length; j++){
+      if (settled[j].prov) continue;
+      return settled[j].c.price_cents===s.c.price_cents && shortStockLabel(settled[j].c.stock_note)===shortStockLabel(s.c.stock_note);
+    }
+    return true;
+  });
+  settled = settled.filter(function(s, idx){
+    var nxt = settled[idx+1];
+    if (!nxt || nxt.c.check_kind!=="correction") return true;
+    if (histDaysBetween(s.c.checked_date, nxt.c.checked_date) > 2) return true;
+    return nxt.c.price_cents===s.c.price_cents && shortStockLabel(nxt.c.stock_note)===shortStockLabel(s.c.stock_note);
+  });
+  return settled.map(function(s){ return s.c; });
+}
 function histRangeBtn(id, label, activeRange){
   return '<button type="button" class="hist-rbtn" data-histrange="'+id+'" aria-label="Show '+label+'" aria-pressed="'+(activeRange===id)+'">'+label+'</button>';
 }
@@ -3248,18 +3296,24 @@ function priceHistoryHtml(p){
     else { var pp = pts[i-1]; stepPath += " L "+pt.x.toFixed(1)+" "+pp.y.toFixed(1)+" L "+pt.x.toFixed(1)+" "+pt.y.toFixed(1); }
   });
   var viewLowest = Math.min.apply(null, viewPrices);
-  /* Change log: in chronological order a check belongs when its shelf
-     price or its short stock state differs from the previous recorded
-     check; the most recent check always belongs, shown as the latest
-     entry. Presented latest first. */
+  /* Change log (settled derivation, Dec 7, 2026): the list is built
+     from the settled reads only (see settledChangeReads), so a read a
+     later correction overrode, or a feed read the next governing read
+     contradicted, never renders as a change. In settled order a read
+     belongs when its shelf price or its short stock state differs
+     from the previous settled read; the latest settled read always
+     belongs, shown as the latest entry. Presented latest first. The
+     summary, chart and See all checks keep reading the full recorded
+     checks, exactly as before. */
+  var settledSeq = settledChangeReads(chrono);
   var changeIdx = [];
-  chrono.forEach(function(c, i){
-    var prev = chrono[i-1];
-    var isLatest = i===chrono.length-1;
+  settledSeq.forEach(function(c, i){
+    var prev = settledSeq[i-1];
+    var isLatest = i===settledSeq.length-1;
     if (!prev){ if (isLatest) changeIdx.push(i); return; }
     if (c.price_cents!==prev.price_cents || shortStockLabel(c.stock_note)!==shortStockLabel(prev.stock_note) || isLatest) changeIdx.push(i);
   });
-  var changeLog = changeIdx.map(function(i){ return { c:chrono[i], i:i }; }).reverse();
+  var changeLog = changeIdx.map(function(i){ return { c:settledSeq[i], i:i }; }).reverse();
   h += '<p class="hist-intro">Shelf prices from this site\'s own recorded checks. The chart draws one point per recorded check; the list under it shows only the checks where the price or the stock changed, plus the latest check. Every recorded check is under See all checks. Nothing here is estimated.</p>';
   h += '<div class="hist-summary" aria-label="Price history summary"><dl class="hist-grid">';
   h += '<div><dt>Lowest recorded</dt><dd><span class="hprice">'+cad(lowestCents)+'</span><span> · first read '+fmtDate(lowestDate)+'</span></dd></div>';
@@ -3289,10 +3343,10 @@ function priceHistoryHtml(p){
   h += '<h4 style="margin-top:20px">Changes</h4><ul class="hist-changes">';
   changeLog.forEach(function(entry){
     var c = entry.c, i = entry.i;
-    var prev = chrono[i-1];
-    var isLatest = i===chrono.length-1;
+    var prev = settledSeq[i-1];
+    var isLatest = i===settledSeq.length-1;
     var diff = prev ? c.price_cents - prev.price_cents : 0;
-    var printable = prev ? priceMovePrintable(chrono, i) : false;
+    var printable = prev ? priceMovePrintable(settledSeq, i) : false;
     var stockChanged = prev ? shortStockLabel(c.stock_note)!==shortStockLabel(prev.stock_note) : false;
     h += '<li><p class="hist-chead"><span class="hist-cdate">'+fmtDate(c.checked_date)+'</span><span class="hist-ckind">'+checkKindLabel(c.check_kind)+'</span><span class="price hist-cprice">'+cad(c.price_cents)+'</span>'+(isLatest?'<span class="hist-latest">Latest check</span>':'')+'</p><div class="hist-clines">';
     if (!prev) h += '<p>Price record starts on this date, at <b>'+cad(c.price_cents)+'</b> · stock '+esc(shortStockLabel(c.stock_note))+'.</p>';
