@@ -1,0 +1,56 @@
+render gate: candidate /home/hatch/workspace/gym-deals/site-repo/index.html (104015587 bytes)
+render gate: record loaded, 2104 products
+PASS what-changed home section — rendered 6 of 6 expected entries (record holds 12 recent changes)
+PASS drops view — rendered 25 rows, record holds 25 drops
+render gate: sampling 24 product pages (seed 20261204)
+PASS history ascend-sm-900 — expected 11 recorded checks; rendered summary yes, See all checks count 11, change log rows 5
+PASS stock ascend-sm-900 — current claims agree: summary table = pre-order; price history current stock = pre-order; verdict = pre-order
+PASS history force-usa-g4 — expected 10 recorded checks; rendered summary yes, See all checks count 10, change log rows 4
+PASS stock force-usa-g4 — current claims agree: summary table = in stock; price history current stock = in stock; verdict = in stock
+PASS history horizon-7-0-ae-elliptical — expected 18 recorded checks; rendered summary yes, See all checks count 18, change log rows 17
+PASS stock horizon-7-0-ae-elliptical — current claims agree: summary table = out of stock; price history current stock = out of stock
+PASS history great-life-fitness-xebex-fitness-air-ski-trainer-eco-w-stand — expected 4 recorded checks; rendered summary yes, See all checks count 4, change log rows 1
+PASS stock great-life-fitness-xebex-fitness-air-ski-trainer-eco-w-stand — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history kettle-gryp — expected 2 recorded checks; rendered summary yes, See all checks count 2, change log rows 1
+PASS stock kettle-gryp — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history treadmill-factory-element-fitness-commercial-hip-thrust — expected 5 recorded checks; rendered summary yes, See all checks count 5, change log rows 1
+PASS stock treadmill-factory-element-fitness-commercial-hip-thrust — current claims agree: summary table = out of stock; price history current stock = out of stock
+PASS history bells-of-steel-squat-stands — expected 9 recorded checks; rendered summary yes, See all checks count 9, change log rows 1
+PASS stock bells-of-steel-squat-stands — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history great-life-fitness-matrix-e50-xer-elliptical — expected 4 recorded checks; rendered summary yes, See all checks count 4, change log rows 2
+PASS stock great-life-fitness-matrix-e50-xer-elliptical — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history irwin-fitness-double-bar-rack-mounted-storage — expected 5 recorded checks; rendered summary yes, See all checks count 5, change log rows 2
+PASS stock irwin-fitness-double-bar-rack-mounted-storage — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history fitness-depot-plus-velo-de-groupe-dinterieur-hmc-5008-rouge — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock fitness-depot-plus-velo-de-groupe-dinterieur-hmc-5008-rouge — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history bells-of-steel-manticore-six-post-power-rack-builder — expected 9 recorded checks; rendered summary yes, See all checks count 9, change log rows 1
+PASS stock bells-of-steel-manticore-six-post-power-rack-builder — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history northern-fitness-powerblock-commercial-pro-100-dumbbell-set — expected 8 recorded checks; rendered summary yes, See all checks count 8, change log rows 1
+PASS stock northern-fitness-powerblock-commercial-pro-100-dumbbell-set — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history lion-fitness-halteres-commerciaux-rond-lion-fitness — expected 8 recorded checks; rendered summary yes, See all checks count 8, change log rows 1
+PASS stock lion-fitness-halteres-commerciaux-rond-lion-fitness — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history great-life-fitness-life-fitness-e3-elliptical-open-box — expected 4 recorded checks; rendered summary yes, See all checks count 4, change log rows 1
+PASS stock great-life-fitness-life-fitness-e3-elliptical-open-box — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history rogue-echo-slam-balls — expected 4 recorded checks; rendered summary yes, See all checks count 4, change log rows 1
+PASS stock rogue-echo-slam-balls — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history lion-fitness-squat-hip-thrust — expected 11 recorded checks; rendered summary yes, See all checks count 11, change log rows 6
+PASS stock lion-fitness-squat-hip-thrust — current claims agree: summary table = unclear; price history current stock = in stock
+PASS history fitness-depot-everbright-rear-drive-se01-elliptical — expected 4 recorded checks; rendered summary yes, See all checks count 4, change log rows 1
+PASS stock fitness-depot-everbright-rear-drive-se01-elliptical — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history fitness-depot-plus-commercial-dumbbells-20lb-pair — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock fitness-depot-plus-commercial-dumbbells-20lb-pair — current claims agree: summary table = out of stock; price history current stock = out of stock
+PASS history gorila-hr108-half-rack — expected 8 recorded checks; rendered summary yes, See all checks count 8, change log rows 3
+PASS stock gorila-hr108-half-rack — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history treadmill-factory-nike-strength-pro-urethane-dumbbell-5-50lb-set-with-rack — expected 5 recorded checks; rendered summary yes, See all checks count 5, change log rows 1
+PASS stock treadmill-factory-nike-strength-pro-urethane-dumbbell-5-50lb-set-with-rack — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history powerblock-pro-100-exp-stage-1-fitness-depot-plus — expected 11 recorded checks; rendered summary yes, See all checks count 11, change log rows 2
+PASS stock powerblock-pro-100-exp-stage-1-fitness-depot-plus — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history fitness-depot-plus-support-de-rangement-pour-kettlebells-halteres-a-2-niveaux-xm-fitness-6-pieds — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock fitness-depot-plus-support-de-rangement-pour-kettlebells-halteres-a-2-niveaux-xm-fitness-6-pieds — current claims agree: summary table = in stock; price history current stock = in stock
+PASS history fitness-depot-plus-pull-down-long-pull-v1-selectorized-machine — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock fitness-depot-plus-pull-down-long-pull-v1-selectorized-machine — current claims agree: summary table = out of stock; price history current stock = out of stock
+PASS history fitness-depot-plus-addict-fitness-commercial-skierg — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock fitness-depot-plus-addict-fitness-commercial-skierg — current claims agree: summary table = out of stock; price history current stock = out of stock
+PASS shop view — category attachments (605 products): page 1 cards 24, pager present, range "Showing 1–24 of 605 products"; page 2 cards 24, range "Showing 25–48 of 605 products"
+render gate: 51/51 checks passed (26 page script errors logged by the DOM, informational)
+render gate: PASSED
