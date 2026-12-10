@@ -32,7 +32,13 @@
      5. The Shop view renders 24 cards on page 1 with a working
         pager: clicking page 2 renders the next 24 and the range
         line moves to Showing 25 onward.
-     6. Subcategory chips filter (added Dec 6, 2026, after the
+     6. Related links and answer sentences (added Dec 10, 2026,
+        internal linking pass): on each sampled product page the
+        Related products block renders 8 anchors, every related
+        price matches the record price for that slug, and the
+        answer sentence price matches the headline price in the
+        price box, so a page never carries two values for a price.
+     7. Subcategory chips filter (added Dec 6, 2026, after the
         Dec 4 pagination build silently broke them: the chips were
         scroll anchors to per group sections, and pagination
         renders only the current page slice's sections, so most
@@ -304,6 +310,45 @@ async function main() {
       claims.length
         ? (definite.length <= 1 ? "current claims agree: " : "current claims DISAGREE: ") + claimList
         : "no current stock claim rendered");
+
+    /* Check 6: related links and answer sentence prices. Related
+       prices are judged against the record price for each linked
+       slug; the answer sentence price against the headline price
+       element in the price box. Money compared in cents. */
+    const money = (t) => {
+      const m = /\$\s*([\d,]+(?:\.\d{2})?)/.exec(t || "");
+      return m ? Math.round(parseFloat(m[1].replace(/,/g, "")) * 100) : null;
+    };
+    const relSection = doc.querySelector('section[aria-label="Related products"]');
+    const relLinks = relSection ? Array.from(relSection.querySelectorAll('a.related-link[href^="#product="]')) : [];
+    const relFaults = [];
+    for (const a of relLinks) {
+      const slug = decodeURIComponent(a.getAttribute("href").slice("#product=".length));
+      const rec = bySlug[slug];
+      if (!rec) { relFaults.push(slug + " not in record"); continue; }
+      if (slug === p.slug) relFaults.push(slug + " links to itself");
+      const row = a.closest("li") || a.parentElement;
+      const priceEl = row ? row.querySelector(".related-price") : null;
+      const shown = priceEl ? money(priceEl.textContent) : null;
+      const wantCents = Math.round(Number(rec.price)); /* record price is cents */
+      if (shown === null) relFaults.push(slug + " shows no related price");
+      else if (shown !== wantCents) relFaults.push(slug + " shows " + shown + " cents, record " + wantCents + " cents");
+    }
+    report(!!relSection && relLinks.length === 8 && relFaults.length === 0,
+      "related " + p.slug,
+      relSection
+        ? relLinks.length + " related anchors" + (relFaults.length ? "; faults: " + relFaults.join("; ") : "; every related price matches the record")
+        : "Related products block absent");
+    const ansEl = doc.querySelector(".answer-summary");
+    const headEl = doc.querySelector(".headline-price");
+    const ansCents = ansEl ? money(ansEl.textContent) : null;
+    const headCents = headEl ? money(headEl.textContent) : null;
+    report(!!ansEl && ansCents !== null && headCents !== null && ansCents === headCents,
+      "answer " + p.slug,
+      ansEl
+        ? "answer price " + ansCents + " cents, headline price " + headCents + " cents" +
+          (ansCents === headCents ? " (agree)" : " (DISAGREE)")
+        : "answer summary absent");
   }
 
   /* ---- Check 5: Shop view, 24 cards and a working pager ---- */
@@ -332,7 +377,7 @@ async function main() {
   }
   report(pagerOk, "shop view", shopDetail);
 
-  /* ---- Check 6: subcategory chips filter the category list ---- */
+  /* ---- Check 7: subcategory chips filter the category list ---- */
   const staplesTotal = products.filter(p => p.pub === "staples").length;
   w.eval('state.view="shop"; state.cat="staples"; state.retailer=null; state.query="";' +
     ' if ("subcat" in state) state.subcat=null; state.shopPage=1; state.shopPageKey=null; render();');
