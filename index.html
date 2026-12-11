@@ -600,6 +600,24 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
 .hist-toggle{background:none;border:none;padding:0;font:inherit;font-size:.92rem;font-weight:700;text-decoration:underline;color:var(--red);cursor:pointer}
 .hist-tablewrap{overflow-x:auto;margin-top:12px}
 .hist-tablewrap table.data{min-width:34rem}
+  /* Shorter product pages (Dec 11, 2026): folded sections and the
+     phone first screen. The fold summary is the one visible line;
+     the facts inside stay in the page. On a phone the photo is capped
+     so photo, price and the buy button share the first screen. */
+  .fold{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+  .fold>summary{cursor:pointer;font-weight:700;color:var(--red);min-height:2.25rem;display:flex;align-items:center}
+  .fold>summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .alert-fold{margin-top:0;border-top:0;padding-top:0}
+  .alert-fold>summary{font-size:1.08rem;color:var(--navy)}
+  @media(max-width:700px){
+    .detail{gap:12px}
+    .detail .photo{height:190px;aspect-ratio:auto;padding:8px;margin-bottom:6px}
+    .detail .photo img{max-height:174px;width:auto;max-width:100%}
+    .photocap{font-size:.78rem;line-height:1.35;margin-top:4px}
+    .viewtitle{font-size:1.28rem;line-height:1.25}
+    .answer-summary{font-size:.96rem;line-height:1.45;margin:6px 0 10px}
+    .alert-callout{padding:10px 12px}
+  }
 </style>
 </head>
 <body>
@@ -3663,6 +3681,11 @@ function priceHistoryHtml(p){
   var heldTail = chrono.length===1 ? " · the only check so far" : (priceHasChanged ? (heldDays > 0 ? " · "+heldDays+" "+(heldDays===1?"day":"days")+" to the latest check" : " · changed at the latest check") : " · no price change in our checks");
   h += '<div><dt>Current price held since</dt><dd><b>'+fmtDate(heldSince)+'</b><span class="dim">'+heldTail+'</span></dd></div>';
   h += '</dl></div>';
+  /* Shorter pages (Dec 11, 2026): the summary lines above stay open.
+     The chart, change log and full table fold behind one tap. Every
+     fact stays in the page, so search and the render lint still read
+     the whole history. */
+  h += '<details class="fold" data-fold="history"><summary>See the full price history</summary>';
   if (supports30 || supports90){
     h += '<div class="hist-range" role="group" aria-label="Price history range">';
     if (supports30) h += histRangeBtn("30", "Last 30 days", activeRange);
@@ -3710,11 +3733,11 @@ function priceHistoryHtml(p){
     });
     h += '</tbody></table></div>';
   }
-  h += '</div></section>';
+  h += '</div></details></section>';
   return h;
 }
 /* Related products and the answer summary (Dec 10, 2026, mirrored from
-   the working app): eight related links at the foot of every product
+   the working app): four related links at the foot of every product
    page, computed at render from the loaded catalogue, so first load
    carries no neighbour data. Same subcategory first (groupOf(), with
    the compGroupKeyOf() key as the fallback read), then the rest of the
@@ -3749,7 +3772,7 @@ function relatedNeighbours(p){
   }
   /* Product page trim (Dec 11, 2026): neighbours inside half to double
      the host price rank ahead of every neighbour outside that band, so
-     an outside band neighbour only fills a slot when fewer than eight
+     an outside band neighbour only fills a slot when fewer than four
      in band neighbours qualify. Subcategory, stock and nearby price
      ordering still apply inside each band. Computed from product level
      fields only, never check history, so the data split cannot break
@@ -3773,7 +3796,7 @@ function relatedNeighbours(p){
     if (d) return d;
     return a.slug<b.slug ? -1 : (a.slug>b.slug ? 1 : 0);
   });
-  return pool.slice(0,8);
+  return pool.slice(0,4);
 }
 function displayNameText(name){ return String(name||"").replace(/\b([A-Za-z]{2,})\s+\1\b/gi, function(m,w){ return /^(in|had|that)$/i.test(w) ? m : w; }); }
 function relatedAnchorText(q){
@@ -3831,11 +3854,16 @@ function renderDetail(){
   if (isLineCard(p)) h += lineLeadHtml(p);
   if (setLead) h += '<p class="linelead">'+setLead.totalWeightLb+' lb set</p>';
   h += '<p class="shelf price headline-price" style="font-size:2.1rem">'+cad(p.price)+' <small>Shelf price, CAD</small></p>';
+  h += '<p style="margin:14px 0 0"><a class="btn primary block" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer">View at '+esc(retailerDisplay(p.retailer))+' \u2197</a></p>';
+  if (p.retailer==="Altas Strength") h += '<p class="taxnote" style="margin-top:8px">Altas Strength links are affiliate links through Awin and may earn this site a commission. A commission never changes a price, a verdict, or the order anything is shown in.</p>';
   h += priceNoteHtml(p);
   if (unitLine) h += '<p class="unitline">'+esc(unitLine)+'</p>';
   else if (pricedLabel) h += '<p class="unitline">'+esc(priceForText(pricedLabel))+'</p>';
   if (setLead) h += '<p class="unitline">About <span class="price">'+cad(setLead.perLbCents)+'</span> per lb (calculated)</p>';
   h += deliveryHighlightHtml(p);
+  /* Shorter pages (Dec 11, 2026): the buy action sits directly under the price,
+     above the delivery lines and the alert callout, so photo, price and buy share the first
+     phone screen. */
   h += '<div class="alert-callout"><p><b>Watching this price?</b></p><p class="dim" style="margin-top:4px">Alerts run by email. No account, no password.</p><p style="margin-top:8px"><button type="button" class="btn primary" data-alertscroll="1" aria-label="Go to the price alert signup for '+esc(p.name)+'">Set a price alert</button>'+(isOut(p)?' <button type="button" class="btn primary" data-alertstock="1" aria-label="Email me when back in stock for '+esc(p.name)+'">Email me when back in stock</button>':'')+'</p></div>';
   if (!pricedLabel && !isLineCard(p) && entry && pricedVariantExclusion(p)==="weight_plate") h += '<p class="entryline">'+esc(priceForText(entry))+'</p>';
   var basisLineD = plateBasisLine(p);
@@ -3843,8 +3871,6 @@ function renderDetail(){
   if (p.regular && p.regular>p.price) h += '<p class="regline">'+cad(p.regular-p.price)+' below its regular price of '+cad(p.regular)+'</p>';
   if (vline) h += '<p class="entryline">'+esc(vline)+'</p>';
   if (v) h += '<p style="margin:10px 0"><span class="vchip '+v.cls+'">'+v.label+'</span></p>';
-  h += '<p style="margin:14px 0 0"><a class="btn primary block" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer">View at '+esc(retailerDisplay(p.retailer))+' \u2197</a></p>';
-  if (p.retailer==="Altas Strength") h += '<p class="taxnote" style="margin-top:8px">Altas Strength links are affiliate links through Awin and may earn this site a commission. A commission never changes a price, a verdict, or the order anything is shown in.</p>';
   h += '<table class="data"><tbody>';
   if (groupOf(p)) h += '<tr><th>'+(p.pub==="trainers"||p.pub==="leg_machines"?"Machine type":p.pub==="racks"?"Kind":p.pub==="cardio"?"Machine type":"Group")+'</th><td>'+esc(groupOf(p))+'</td></tr>';
   h += '<tr><th>Stock</th><td>'+esc(p.stock||"Stock not stated")+'</td></tr>';
@@ -3875,9 +3901,23 @@ function renderDetail(){
       });
       groups[g].forEach(function(f){ if (statedRows.indexOf(f)<0 && nsLabels.indexOf(f.label)<0) nsLabels.push(f.label); });
       if (!statedRows.length) return;
-      h += '<h3 style="margin-top:22px">'+esc(gnames[g]||g)+'</h3><ul class="featlist">';
-      statedRows.forEach(function(f){ h += featLi(f, p); });
+      h += '<h3 style="margin-top:22px">'+esc(gnames[g]||g)+'</h3>';
+      /* Shorter pages (Dec 11, 2026): Specifications and the Feature
+         checklist show their first three stated rows open and fold the
+         rest behind one tap. Every row stays in the page. Other groups
+         stay open in full. */
+      var foldGroup = (g==="spec" || g==="category") && statedRows.length > 3;
+      var openRows = foldGroup ? statedRows.slice(0,3) : statedRows;
+      h += '<ul class="featlist">';
+      openRows.forEach(function(f){ h += featLi(f, p); });
       h += '</ul>';
+      if (foldGroup){
+        h += '<details class="fold" data-fold="'+(g==="spec" ? "specs" : "features")+'"><summary>'
+          + (g==="spec" ? "See all specifications ("+statedRows.length+")" : "See all features ("+statedRows.length+")")
+          + '</summary><ul class="featlist">';
+        statedRows.slice(3).forEach(function(f){ h += featLi(f, p); });
+        h += '</ul></details>';
+      }
       var sline = sectionSourceLineText(statedRows);
       if (sline) h += '<p class="secsrc">'+esc(sline)+'</p>';
     });
@@ -3885,10 +3925,12 @@ function renderDetail(){
   }
   if (detailBlockedLine) h += '<p>'+esc(detailBlockedLine)+'</p>';
   else h += priceHistoryHtml(p);
-  h += '<section id="product-alert-signup" class="panel" style="margin-top:22px" aria-label="Email signup"><h3>Email signup</h3>' + alertFormHtml(p) + '</section>';
+  /* Shorter pages (Dec 11, 2026): the alert ask stays visible as one
+     line on every product page and the tall form opens on tap. */
+  h += '<section id="product-alert-signup" class="panel" style="margin-top:22px" aria-label="Email signup"><details class="fold alert-fold" data-fold="alert"><summary>Set a price alert by email</summary><h3 style="margin-top:14px">Email signup</h3>' + alertFormHtml(p) + '</details></section>';
   h += relatedProductsHtml(p);
   app.innerHTML = h;
-  if (state.alertFocus){ state.alertFocus = false; setTimeout(function(){ var el = document.getElementById("product-alert-signup"); if (el) el.scrollIntoView({block:"start"}); }, 120); }
+  if (state.alertFocus){ state.alertFocus = false; setTimeout(function(){ var el = document.getElementById("product-alert-signup"); if (el){ var fd = el.querySelector("details"); if (fd) fd.open = true; el.scrollIntoView({block:"start"}); } }, 120); }
   var ri = document.getElementById("roomIn");
   if (ri){ roomCalc(p); ri.addEventListener("input", function(){ state.roomSqft = ri.value; roomCalc(p); }); }
   document.querySelectorAll("[data-roompreset]").forEach(function(b){ b.addEventListener("click", function(){ var v = b.getAttribute("data-roompreset"); state.roomSqft = v; var inp = document.getElementById("roomIn"); if (inp) inp.value = v; roomCalc(p); }); });
@@ -4953,8 +4995,8 @@ document.addEventListener("click", function(e){
   else if (t.hasAttribute("data-genHow")){ state.genHow = !state.genHow; render(); }
   else if (t.hasAttribute("data-cmpPageHow")){ state.cmpPageHow = !state.cmpPageHow; render(); }
   else if (t.hasAttribute("data-cardalert")){ var cs = t.getAttribute("data-cardalert"); state.cardAlert = state.cardAlert===cs ? "" : cs; render(); }
-  else if (t.hasAttribute("data-alertscroll")){ var ae = document.getElementById("product-alert-signup"); if (ae) ae.scrollIntoView({behavior:"smooth", block:"start"}); }
-  else if (t.hasAttribute("data-alertstock")){ var ab = document.getElementById("product-alert-signup"); if (ab){ ab.scrollIntoView({behavior:"smooth", block:"start"}); var sr = ab.querySelector('input[name="alerttype"][value="stock"]'); if (sr && !sr.checked){ sr.checked = true; sr.dispatchEvent(new Event("change",{bubbles:true})); } } }
+  else if (t.hasAttribute("data-alertscroll")){ var ae = document.getElementById("product-alert-signup"); if (ae){ var ad = ae.querySelector("details"); if (ad) ad.open = true; ae.scrollIntoView({behavior:"smooth", block:"start"}); } }
+  else if (t.hasAttribute("data-alertstock")){ var ab = document.getElementById("product-alert-signup"); if (ab){ var bd = ab.querySelector("details"); if (bd) bd.open = true; ab.scrollIntoView({behavior:"smooth", block:"start"}); var sr = ab.querySelector('input[name="alerttype"][value="stock"]'); if (sr && !sr.checked){ sr.checked = true; sr.dispatchEvent(new Event("change",{bubbles:true})); } } }
   else if (t.hasAttribute("data-openalert")){ state.detailFrom = "comparisons"; state.detail = t.getAttribute("data-openalert"); state.view = "detail"; state.alertFocus = true; syncProductHash(true); render(); window.scrollTo(0,0); }
   else if (t.hasAttribute("data-sidebyside")){ var pr = t.getAttribute("data-sidebyside").split(","); state.tray = pr.filter(function(s){ return !!bySlug(s); }); state.trayNote = ""; state.fullCmp = false; go("compare"); }
   else if (t.hasAttribute("data-fit")){ state.fitOpen = !state.fitOpen; render(); }

@@ -155,7 +155,7 @@
       extra, not faulted.
     9 related_cross_subcategory — related tile from a different
       subcategory (record group, else machineType, case-folded)
-      or different category than the host, where at least 8 other
+      or different category than the host, where at least 4 other
       same-subcategory products existed to fill the block. The
       record carries no audience field, so audience is judged only
       by explicit audience tokens in both names (women/men/kids)
@@ -236,6 +236,26 @@
       variant prices.
    25 render_failure — a product or section page that did not
       render to its expected view.
+   Shorter pages checks (Dec 11, 2026, Troy standing rule that every
+   fix becomes a standing check the same day). Folded facts stay in
+   the page and stay linted by every class above; these classes judge
+   what sits open before a tap:
+   26 related_count — a product page whose Related products block
+      does not render exactly 4 anchors.
+   27 folded_sections — price history detail not folded behind its
+      summary line with the history summary lines open, or a
+      Specifications or Feature checklist section with more than
+      three stated rows not folded the same way with three rows open,
+      or a fold rendered open on arrival.
+   28 alert_fold — the alert ask missing or repeated, or the alert
+      form not folded behind its one visible summary line.
+   29 first_screen_order — photo, answer sentence, headline price
+      and buy action out of that order, the buy action after the
+      alert callout, any of them inside a fold, or no phone width
+      photo height cap in the stylesheet. Limit: jsdom cannot
+      measure pixels, so this judges order and the cap rule, not a
+      rendered fold line. The 390px model lives in
+      measure-open-pages.js.
 */
 "use strict";
 const fs = require("fs");
@@ -398,7 +418,11 @@ const CLASS_DEFS = [
   ["not_stated_standalone_chips", "Standalone Not stated chips (product pages)"],
   ["not_stated_long_phrase", "Not stated on the retailer page (product pages)"],
   ["headline_no_variant_match", "Headline price matching no variant"],
-  ["render_failure", "Pages that failed to render"]
+  ["render_failure", "Pages that failed to render"],
+  ["related_count", "Related products not exactly 4 anchors"],
+  ["folded_sections", "Long sections not folded with summary lines open"],
+  ["alert_fold", "Alert ask or folded alert form wrong"],
+  ["first_screen_order", "Photo, price and buy first screen order or photo cap wrong"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -430,7 +454,7 @@ function bumpExtra(id, key, sub, n) {
 /* Shared run context, filled in main(). */
 const CTX = {
   retailers: [], retailerDisplay: [], brandTokens: new Set(), knownCamelTokens: new Set(),
-  referenceDate: null, referenceYear: null, coverRules: [], tiles: [], headlineBySlug: {},
+  referenceDate: null, referenceYear: null, coverRules: [], mobilePhotoCap: false, mobilePhotoCapFaulted: false, tiles: [], headlineBySlug: {},
   bySlug: {}, products: [], countsTable: [], routesRendered: [], ageDist: {}, ageBuckets: {}
 };
 
@@ -1153,7 +1177,7 @@ function productPageChecks(pageId, app, p) {
       addFault("related_cross_subcategory", pageId,
         "Related " + slug + " is category " + rec.pub + ", host is " + p.pub + ": " + snippet(clean(renderedText(row)), 140),
         { shape: "cross_category" });
-    } else if (hostSub && recSub && recSub !== hostSub && sameSubAlternatives >= 8) {
+    } else if (hostSub && recSub && recSub !== hostSub && sameSubAlternatives >= 4) {
       addFault("related_cross_subcategory", pageId,
         "Related " + slug + " subcategory \"" + recSub + "\", host \"" + hostSub + "\" (" +
         sameSubAlternatives + " same-subcategory alternatives existed): " + snippet(clean(renderedText(row)), 140),
@@ -1165,6 +1189,74 @@ function productPageChecks(pageId, app, p) {
         "Related audience " + recAud.join("/") + " vs host " + hostAud.join("/") + ": " + rec.name + " on " + p.name,
         { shape: "cross_audience_name_token" });
     }
+  }
+  /* 26 to 29 shorter pages standing checks (Dec 11, 2026). */
+  if (relLinks.length !== 4) {
+    addFault("related_count", pageId,
+      "Related products renders " + relLinks.length + " anchors, expected exactly 4",
+      { shape: "count_" + relLinks.length });
+  }
+  const inFold = el => !!(el && el.closest("details.fold"));
+  const histFold = app.querySelector('details.fold[data-fold="history"]');
+  if (!histFold || histFold.hasAttribute("open") || !histSummaryEl || inFold(histSummaryEl) ||
+      clean((histFold.querySelector("summary") || {}).textContent) !== "See the full price history") {
+    addFault("folded_sections", pageId,
+      "Price history fold " + (histFold ? "present" : "absent") + ", summary lines " +
+      (histSummaryEl ? (inFold(histSummaryEl) ? "folded" : "open") : "absent"),
+      { shape: "history" });
+  }
+  for (const [heading, foldName, summaryPrefix] of [
+      ["Specifications", "specs", "See all specifications ("],
+      ["Feature checklist", "features", "See all features ("]]) {
+    const hEl = Array.from(app.querySelectorAll("h3")).find(h => clean(h.textContent) === heading);
+    if (!hEl) continue;
+    const sectionEls = [];
+    let sib = hEl.nextElementSibling;
+    while (sib && sib.tagName !== "H3" && sib.tagName !== "SECTION") { sectionEls.push(sib); sib = sib.nextElementSibling; }
+    let totalRows = 0, openRows = 0;
+    sectionEls.forEach(el => {
+      if (!el.querySelectorAll) return;
+      el.querySelectorAll(".featlist li").forEach(li => { totalRows++; if (!inFold(li)) openRows++; });
+    });
+    const fold = sectionEls.find(el => el.tagName === "DETAILS" && el.getAttribute("data-fold") === foldName);
+    if (totalRows > 3 && (!fold || fold.hasAttribute("open") || openRows !== 3 ||
+        !clean((fold.querySelector("summary") || {}).textContent).startsWith(summaryPrefix))) {
+      addFault("folded_sections", pageId,
+        heading + " has " + totalRows + " stated rows, " + openRows + " open, fold " +
+        (fold ? "present" : "absent"), { shape: foldName });
+    }
+    if (totalRows <= 3 && fold) {
+      addFault("folded_sections", pageId,
+        heading + " has only " + totalRows + " stated rows but renders a fold", { shape: foldName + "_needless" });
+    }
+  }
+  const alertSummaries = Array.from(app.querySelectorAll("summary"))
+    .filter(el => clean(el.textContent) === "Set a price alert by email");
+  const alertForm = app.querySelector("form.alert-form");
+  const alertFold = alertForm ? alertForm.closest('details.fold[data-fold="alert"]') : null;
+  if (alertSummaries.length !== 1 || !alertCallout || !alertForm || !alertFold || alertFold.hasAttribute("open")) {
+    addFault("alert_fold", pageId,
+      "Alert summary lines " + alertSummaries.length + ", callout " + (alertCallout ? "present" : "absent") +
+      ", form " + (alertForm ? (alertFold ? "folded" : "open") : "absent"),
+      { shape: "alert" });
+  }
+  const photoEl = app.querySelector(".detail .photo");
+  const buyEl = Array.from(app.querySelectorAll("a.btn")).find(a => /^View at /.test(clean(a.textContent)));
+  const follows = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & 4));
+  const orderOk = follows(photoEl, answerEl) && follows(answerEl, headlineEl) &&
+    follows(headlineEl, buyEl) && follows(buyEl, alertCallout);
+  if (!orderOk || inFold(photoEl) || inFold(answerEl) || inFold(headlineEl) || inFold(buyEl)) {
+    addFault("first_screen_order", pageId,
+      "First screen order photo, answer, price, buy, alert callout " +
+      (orderOk ? "holds" : "broken") + "; folded: photo " + inFold(photoEl) +
+      ", answer " + inFold(answerEl) + ", price " + inFold(headlineEl) + ", buy " + inFold(buyEl),
+      { shape: "order" });
+  }
+  if (!CTX.mobilePhotoCap && !CTX.mobilePhotoCapFaulted) {
+    CTX.mobilePhotoCapFaulted = true;
+    addFault("first_screen_order", "stylesheet",
+      "No phone width photo height cap at or under 220px for .detail .photo in the stylesheet",
+      { shape: "photo_cap" });
   }
   return { headline, answer, verdict };
 }
@@ -1605,6 +1697,11 @@ async function main() {
   }
   /* Stylesheet object-fit:cover rules, for DOM crop-risk detection. */
   const css = Array.from(doc.querySelectorAll("style")).map(s => s.textContent).join("\n");
+  /* Shorter pages (Dec 11, 2026): the phone photo cap the first
+     screen check judges. A max width 700 rule capping the detail
+     photo height at 220px or less. */
+  CTX.mobilePhotoCap = /@media\(max-width:700px\)\{[\s\S]*?\.detail \.photo\{[^}]*height:(\d+)px/.test(css) &&
+    Number((/@media\(max-width:700px\)\{[\s\S]*?\.detail \.photo\{[^}]*height:(\d+)px/.exec(css) || [])[1]) <= 220;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (/object-fit\s*:\s*cover/i.test(m[2])) {
       m[1].split(",").map(s => s.trim()).filter(Boolean).forEach(sel => CTX.coverRules.push(sel));

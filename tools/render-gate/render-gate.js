@@ -34,7 +34,7 @@
         line moves to Showing 25 onward.
      6. Related links and answer sentences (added Dec 10, 2026,
         internal linking pass): on each sampled product page the
-        Related products block renders 8 anchors, every related
+        Related products block renders 4 anchors, every related
         price matches the record price for that slug, and the
         answer sentence price matches the headline price in the
         price box, so a page never carries two values for a price.
@@ -334,7 +334,7 @@ async function main() {
       if (shown === null) relFaults.push(slug + " shows no related price");
       else if (shown !== wantCents) relFaults.push(slug + " shows " + shown + " cents, record " + wantCents + " cents");
     }
-    report(!!relSection && relLinks.length === 8 && relFaults.length === 0,
+    report(!!relSection && relLinks.length === 4 && relFaults.length === 0,
       "related " + p.slug,
       relSection
         ? relLinks.length + " related anchors" + (relFaults.length ? "; faults: " + relFaults.join("; ") : "; every related price matches the record")
