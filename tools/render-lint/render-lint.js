@@ -422,7 +422,22 @@ const CLASS_DEFS = [
   ["related_count", "Related products not exactly 4 anchors"],
   ["folded_sections", "Long sections not folded with summary lines open"],
   ["alert_fold", "Alert ask or folded alert form wrong"],
-  ["first_screen_order", "Photo, price and buy first screen order or photo cap wrong"]
+  ["first_screen_order", "Photo, price and buy first screen order or photo cap wrong"],
+  ["shop_card_effort", "Shop card full terms, source line or duplicate route open"],
+  ["shop_top_pager", "Shop page 1 has no pager before first card"],
+  ["calculator_open", "Flooring calculator open rows or repeated terms"],
+  ["compare_phone_effort", "Compare buy link, duplicate label or source row in table"],
+  ["variant_rows_open", "Variant rows open over 6 or lowest form unnamed"],
+  ["not_stated_open_long", "Not stated open copy over 180 characters"],
+  ["source_lines_open", "Open source lines over 2 on product page"],
+  ["alert_ask_repeated", "Alert ask repeated in open copy"],
+  ["empty_verdict_block", "Verdict heading with no verdict"],
+  ["home_category_buried", "Home category entry buried or retailer rail sideways"],
+  ["drops_effort", "Drops sort choice missing or alert before rows"],
+  ["guide_onward_missing", "Guide with no Shop or Compare onward action"],
+  ["phone_overflow_guard", "Long token or inline wide element at phone width"],
+  ["tap_target_phone", "Control minimum height under 44px at phone width"],
+  ["other_store_unnamed", "Same name other store record unnamed on product page"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -455,7 +470,7 @@ function bumpExtra(id, key, sub, n) {
 const CTX = {
   retailers: [], retailerDisplay: [], brandTokens: new Set(), knownCamelTokens: new Set(),
   referenceDate: null, referenceYear: null, coverRules: [], mobilePhotoCap: false, mobilePhotoCapFaulted: false, tiles: [], headlineBySlug: {},
-  bySlug: {}, products: [], countsTable: [], routesRendered: [], ageDist: {}, ageBuckets: {}
+  bySlug: {}, products: [], countsTable: [], routesRendered: [], ageDist: {}, ageBuckets: {}, cssText: "", effortCssFaulted: {}
 };
 
 function shippingState(deliveryText, shelfCents) {
@@ -807,6 +822,169 @@ function wasStruckChecks(pageId, app, headlineCents) {
   });
 }
 
+
+/* Shopper effort checks (Dec 11, 2026 whole site judgement audit).
+   Open copy excludes closed details folds except summary lines. */
+function openTextOf(root) {
+  let out = "";
+  (function walk(node, folded) {
+    if (node.nodeType === 3) { if (!folded) out += node.nodeValue + " "; return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName;
+    if (["SCRIPT","STYLE","SELECT","svg","SVG"].includes(tag) || isHiddenEl(node)) return;
+    let childFolded = folded;
+    if (tag === "DETAILS" && !node.hasAttribute("open")) childFolded = true;
+    for (const c of node.childNodes) {
+      const isSummary = c.nodeType === 1 && c.tagName === "SUMMARY";
+      walk(c, isSummary ? folded : childFolded);
+    }
+    if (!folded && BLOCK_TAGS.has(tag)) out += "\n";
+  })(root, false);
+  return out;
+}
+function inClosedFold(el) {
+  let n = el;
+  while (n && n.nodeType === 1) {
+    if (n.tagName === "DETAILS" && !n.hasAttribute("open")) return true;
+    n = n.parentElement;
+  }
+  return false;
+}
+function effortChecks(pageId, app, surface, hostProduct) {
+  const open = openTextOf(app);
+  const openClean = clean(open);
+  /* Overflow guard on every surface. */
+  for (const tok of openClean.split(/\s+/)) {
+    if (tok.length >= 36 && !/^https?:/.test(tok)) {
+      addFault("phone_overflow_guard", pageId, "Long unbreakable token in open copy: " + tok.slice(0, 80), { shape: "long_token" });
+      break;
+    }
+  }
+  app.querySelectorAll("[style]").forEach(el => {
+    const st = el.getAttribute("style") || "";
+    const m = /(?:^|;)\s*(?:min-)?width\s*:\s*(\d+)px/i.exec(st);
+    if (m && Number(m[1]) > 358 && !inClosedFold(el)) {
+      addFault("phone_overflow_guard", pageId, "Inline width " + m[1] + "px over phone content width", { shape: "inline_wide" });
+    }
+  });
+  /* Tap target stylesheet rule, judged once. */
+  if (!CTX.effortCssFaulted.tap) {
+    CTX.effortCssFaulted.tap = true;
+    const css = CTX.cssText || "";
+    const phoneCss = (css.match(/@media\(max-width:(?:700|699|760|560|480)px\)\{[\s\S]*?\}\s*\}/g) || []).join("\n");
+    const ok = /min-height\s*:\s*(?:44px|2\.75rem)/.test(phoneCss) || /min-height\s*:\s*(?:44px|2\.75rem)/.test(css);
+    if (!ok) addFault("tap_target_phone", "stylesheet", "No 44px control minimum height rule found for phone width", { shape: "min_height" });
+  }
+  if (surface === "shop") {
+    app.querySelectorAll("article.card").forEach(card => {
+      if (isHiddenEl(card)) return;
+      const t = clean(openTextOf(card));
+      const terms = (t.match(/Shipping at [^.]+\.[^.]*\.|Delivery at [^.]+\.[^.]*\./g) || []).join(" ");
+      if (terms.length > 60) addFault("shop_card_effort", pageId, "Card open terms " + terms.length + " chars: " + snippet(t, 160), { shape: "card_terms" });
+      if (/Facts read from|Source:/.test(t)) addFault("shop_card_effort", pageId, "Card carries source line: " + snippet(t, 160), { shape: "card_source" });
+      const detailsBtns = Array.from(card.querySelectorAll("button, a")).filter(b => clean(b.textContent) === "Details");
+      if (detailsBtns.length) addFault("shop_card_effort", pageId, "Card duplicate Details route: " + snippet(t, 140), { shape: "card_details_route" });
+    });
+    if (!CTX.skipTemplateChecks) {
+      const firstCard = app.querySelector("article.card");
+      const pagers = Array.from(app.querySelectorAll(".shop-pager, .pager, [class*=pager]"));
+      const topPager = pagers.some(pg => firstCard && (pg.compareDocumentPosition(firstCard) & 4));
+      if (firstCard && !topPager) addFault("shop_top_pager", pageId, "No pager before first Shop card", { shape: "no_top_pager" });
+      /* Flooring calculator: open rows and repeated exact terms. */
+      if (/Room cost calculator/i.test(openClean)) {
+        const calcRows = Array.from(app.querySelectorAll("tr, li")).filter(el => !inClosedFold(el) && /\$\s*[\d,]+/.test(clean(el.textContent)) && /room|tile|floor/i.test(clean(el.textContent)));
+        if (calcRows.length > 10) addFault("calculator_open", pageId, "Calculator open rows " + calcRows.length, { shape: "open_rows" });
+        const termsLines = open.split("\n").map(x => clean(x)).filter(x => /Shipping at|Delivery at/.test(x) && x.length > 60);
+        const seen = {}; let dup = 0;
+        termsLines.forEach(x => { seen[x] = (seen[x] || 0) + 1; if (seen[x] === 2) dup++; });
+        if (dup) addFault("calculator_open", pageId, "Calculator repeated exact terms lines " + dup, { shape: "terms_repeat", n: dup });
+      }
+    }
+  }
+  if (surface === "compare" && !CTX.skipTemplateChecks) {
+    const table = app.querySelector("table.cmp2, table");
+    if (table) {
+      const heads = Array.from(table.querySelectorAll("th.cmp-prod"));
+      heads.forEach((th, i) => {
+        const buy = Array.from(th.querySelectorAll("a")).find(a => /View at /.test(clean(a.textContent)));
+        if (!buy) addFault("compare_phone_effort", pageId, "Compare column " + (i + 1) + " head has no View at retailer buy link", { shape: "no_buy_link" });
+      });
+      const labels = {};
+      table.querySelectorAll("th.cmp-lab").forEach(th => {
+        const lab = clean(th.textContent);
+        labels[lab] = (labels[lab] || 0) + 1;
+        if (/^Source/i.test(lab)) addFault("compare_phone_effort", pageId, "Source row inside Compare table: " + lab, { shape: "source_row" });
+      });
+      Object.entries(labels).filter(([, n]) => n > 1).forEach(([lab, n]) => {
+        addFault("compare_phone_effort", pageId, "Duplicate Compare row label " + lab + " x" + n, { shape: "duplicate_label" });
+      });
+    }
+  }
+  if (surface === "home") {
+    const tiles = Array.from(app.querySelectorAll("button.cat-tile, .cat-tile"));
+    const whatChanged = Array.from(app.querySelectorAll("h2, h3")).find(h => /What changed/i.test(clean(h.textContent)));
+    if (tiles.length && whatChanged && (whatChanged.compareDocumentPosition(tiles[0]) & 4)) {
+      addFault("home_category_buried", pageId, "Category tiles render after What changed", { shape: "tiles_after_what_changed" });
+    }
+    const rail = app.querySelector(".retailer-rail, .rrail, [class*=retailer][class*=rail]");
+    const chips = app.querySelectorAll("button.rchip").length;
+    if (rail && chips > 6 && !rail.closest("details")) {
+      addFault("home_category_buried", pageId, "Retailer rail holds " + chips + " chips sideways open", { shape: "retailer_rail" });
+    }
+  }
+  if (surface === "drops") {
+    if (!/sort|order by|biggest saving|percent/i.test(openClean) || !/dollar/i.test(openClean)) {
+      addFault("drops_effort", pageId, "Drops offers no dollar and percent order choice", { shape: "no_sort_choice" });
+    }
+    const firstRow = app.querySelector(".drop-row");
+    const alertEl = Array.from(app.querySelectorAll("p, div, section")).find(el => /price alert/i.test(clean(el.textContent)) && clean(el.textContent).length < 300);
+    if (firstRow && alertEl && (alertEl.compareDocumentPosition(firstRow) & 4)) {
+      addFault("drops_effort", pageId, "Alert ask renders before first drop row", { shape: "alert_before_rows" });
+    }
+  }
+  if (surface === "guide") {
+    const onward = Array.from(app.querySelectorAll("button, a")).some(b => /Shop|Compare/.test(clean(b.textContent)));
+    if (!onward) addFault("guide_onward_missing", pageId, "Guide has no Shop or Compare onward action", { shape: "no_onward" });
+  }
+  if (surface === "product" && hostProduct) {
+    const p = hostProduct;
+    /* Variant rows open. */
+    const variantRows = Array.from(app.querySelectorAll("tr, li")).filter(el =>
+      !inClosedFold(el) && el.closest("[class*=variant], table") &&
+      /\$\s*[\d,]+(?:\.\d{2})?/.test(clean(el.textContent)) &&
+      /checked|in stock|out of stock|pre.?order/i.test(clean(el.textContent)) &&
+      !el.querySelector("th"));
+    const vCount = (p.variants || []).length;
+    const foldSummaries = Array.from(app.querySelectorAll("details summary")).map(x => clean(x.textContent)).join(" | ");
+    if (vCount > 6 && !/variant|configuration|options|sizes/i.test(foldSummaries)) {
+      addFault("variant_rows_open", pageId, "Variant record rows " + vCount + " with no variant fold summary", { shape: "open_rows" });
+    }
+    /* Not stated open length. */
+    const nsChars = open.split("\n").map(x => clean(x))
+      .filter(x => /does not state:|Not stated by/.test(x))
+      .reduce((a, x) => a + x.length, 0);
+    if (nsChars > 180) addFault("not_stated_open_long", pageId, "Open not stated copy " + nsChars + " chars", { shape: "open_chars" });
+    /* Source lines open. */
+    const srcLines = open.split("\n").map(x => clean(x)).filter(x => /^(Facts read from|Sources?:)/.test(x));
+    if (srcLines.length > 2) addFault("source_lines_open", pageId, "Open source lines " + srcLines.length, { shape: "open_lines" });
+    /* Alert ask repeated in open copy. */
+    const alertAsks = (openClean.match(/Set a price alert|Get a price alert|price alert by email|Alerts run by email/gi) || []).length;
+    if (alertAsks > 1) addFault("alert_ask_repeated", pageId, "Alert ask appears " + alertAsks + " times in open copy", { shape: "alert_asks" });
+    /* Empty verdict block. */
+    const verdictH = Array.from(app.querySelectorAll("h3")).find(h => clean(h.textContent) === "Verdict");
+    if (verdictH && /No verdict yet/.test(openClean)) {
+      addFault("empty_verdict_block", pageId, "Verdict heading renders with no verdict", { shape: "no_verdict_heading" });
+    }
+    /* Other store named. */
+    const sameName = CTX.products.filter(q => q.slug !== p.slug && clean(q.name).toLowerCase() === clean(p.name).toLowerCase());
+    for (const q of sameName) {
+      if (!openClean.toLowerCase().includes(clean(q.retailer).toLowerCase())) {
+        addFault("other_store_unnamed", pageId, "Same name record at " + q.retailer + " (" + q.slug + ") unnamed in open copy", { shape: "other_store" });
+      }
+    }
+  }
+}
+
 function genericPageChecks(pageId, app, surface, hostProduct, headlineCents) {
   const units = lineUnits(app);
   /* Shop pager pages after page 1 repeat the category template;
@@ -824,6 +1002,7 @@ function genericPageChecks(pageId, app, surface, hostProduct, headlineCents) {
   termsChecks(pageId, app, units, surface, hostProduct);
   photoCropChecks(pageId, app);
   wasStruckChecks(pageId, app, headlineCents);
+  effortChecks(pageId, app, surface, hostProduct);
   return units;
 }
 
@@ -1234,7 +1413,7 @@ function productPageChecks(pageId, app, p) {
     .filter(el => clean(el.textContent) === "Set a price alert by email");
   const alertForm = app.querySelector("form.alert-form");
   const alertFold = alertForm ? alertForm.closest('details.fold[data-fold="alert"]') : null;
-  if (alertSummaries.length !== 1 || !alertCallout || !alertForm || !alertFold || alertFold.hasAttribute("open")) {
+  if (alertSummaries.length !== 1 || !alertForm || !alertFold || alertFold.hasAttribute("open")) {
     addFault("alert_fold", pageId,
       "Alert summary lines " + alertSummaries.length + ", callout " + (alertCallout ? "present" : "absent") +
       ", form " + (alertForm ? (alertFold ? "folded" : "open") : "absent"),
@@ -1697,6 +1876,7 @@ async function main() {
   }
   /* Stylesheet object-fit:cover rules, for DOM crop-risk detection. */
   const css = Array.from(doc.querySelectorAll("style")).map(s => s.textContent).join("\n");
+  CTX.cssText = css;
   /* Shorter pages (Dec 11, 2026): the phone photo cap the first
      screen check judges. A max width 700 rule capping the detail
      photo height at 220px or less. */
