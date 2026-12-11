@@ -1,0 +1,1 @@
+{"dependencies":{"jsdom":"^31.0.1"},"description":"Rendered lint for Canada Home Gym Price Watch: renders every product page and the section pages with the page's own code and reports named fault classes with rendered evidence.","name":"render-lint","private":true,"version":"1.0.0"}
