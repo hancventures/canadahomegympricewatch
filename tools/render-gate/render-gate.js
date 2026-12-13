@@ -33,11 +33,20 @@
         pager: clicking page 2 renders the next 24 and the range
         line moves to Showing 25 onward.
      6. Related links and answer sentences (added Dec 10, 2026,
-        internal linking pass): on each sampled product page the
-        Related products block renders 4 anchors, every related
-        price matches the record price for that slug, and the
-        answer sentence price matches the headline price in the
-        price box, so a page never carries two values for a price.
+        internal linking pass; pool aligned Dec 12, 2026): on each
+        sampled product page the Related products block is faulted
+        for a short count only when the shortfall was avoidable,
+        meaning the chosen related pool (relatedPool below: same
+        category, same normalized subcategory with synonyms folded,
+        strict audience and generation, brand cap relaxed when it
+        would leave the block short) could have filled more of the
+        4 slots than rendered. A block short because that pool is
+        itself short passes, as does an absent block when the pool
+        is empty. More than 4 anchors, a duplicate, a self link, a
+        slug outside the record, or a related price differing from
+        the record price still fail. The answer sentence price must
+        match the headline price in the price box, so a page never
+        carries two values for a price.
      7. Subcategory chips filter (added Dec 6, 2026, after the
         Dec 4 pagination build silently broke them: the chips were
         scroll anchors to per group sections, and pagination
@@ -116,6 +125,126 @@ function stockStatesIn(text) {
     if (s && !out.includes(s)) out.push(s);
   }
   return out;
+}
+
+/* ---- Related pool (check 6, aligned Dec 12, 2026) ----
+   The chosen pool definition, shared with the lint/app related
+   selection: a candidate belongs to a host's pool only when
+     - same category (pub);
+     - same subcategory after normalization (group, else
+       machineType: case, punctuation and plural folded, synonyms
+       in SUBCAT_SYNONYMS folded to one label). Both unstated is
+       the same unstated subcategory, matching the app fallback to
+       the rest of the category; stated against unstated differs;
+     - strict audience: the stated audience (explicit field, else
+       the name tokens the lint reads) must match exactly, and
+       both unstated matches, but stated against unstated does not;
+     - strict generation likewise: stated generation (explicit
+       field, else a V/Gen/Mk/Version marker in the name, markers
+       folded so V2 and Gen 2 are one generation) must match
+       exactly, both unstated matches, stated against unstated
+       does not.
+   The selection caps how many neighbours one brand may supply
+   (RELATED_BRAND_CAP), but relaxes that cap when it would leave
+   the block short, so the attainable count is min(4, pool size)
+   however the pool's brands fall. The gate therefore faults a
+   rendered count below the attainable count (an avoidable short)
+   and never a short the pool itself imposes. No other eligibility
+   (photo, stated fields, stock, price band) is in the chosen
+   definition, so none is applied here. */
+const RELATED_SLOTS = 4;
+const RELATED_BRAND_CAP = 2;
+const SUBCAT_SYNONYMS = {
+  "stationary bike": "exercise bike",
+  "spinbike": "spin bike",
+  "skierg": "ski erg",
+  "allinone trainer": "all in one trainer",
+  "all in one gym": "all in one trainer",
+  "multi station machine": "multi station gym",
+  "single station gym": "single station machine"
+};
+function normalizeSubcat(raw) {
+  let s = String(raw || "").toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  s = s.split(" ").map(tok => {
+    if (tok.length > 3 && /ies$/.test(tok)) return tok.slice(0, -3) + "y";
+    if (tok.length > 3 && /(ches|shes|sses|xes|zes)$/.test(tok)) return tok.slice(0, -2);
+    if (tok.length > 2 && /s$/.test(tok) && !/(ss|us|is)$/.test(tok)) return tok.slice(0, -1);
+    return tok;
+  }).join(" ");
+  return SUBCAT_SYNONYMS[s] || s;
+}
+function subcatKey(p) { return normalizeSubcat(p.group || p.machineType || ""); }
+/* Stated audience as a sorted token set, "" when unstated. Explicit
+   field wins; otherwise the lint's name tokens, synonyms folded. */
+function audienceKey(p) {
+  const raw = p.audience != null && String(p.audience).trim() !== ""
+    ? String(p.audience) : String(p.name || "");
+  const t = " " + raw.toLowerCase() + " ";
+  const out = [];
+  if (/\bwomen'?s?\b|\bladies\b|\bfemale\b/.test(t)) out.push("women");
+  if (/\bmen'?s?\b|\bmale\b/.test(t.replace(/\bwomen'?s?\b/g, " "))) out.push("men");
+  if (/\bkids?\b|\byouth\b|\bjunior\b|\bchildren\b/.test(t)) out.push("kids");
+  if (!out.length && p.audience != null && String(p.audience).trim() !== "") {
+    return String(p.audience).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  return out.sort().join("/");
+}
+/* Stated generation as "gen<N>", "" when unstated. Explicit field
+   wins (a bare number or any V/Gen/Mk/Version form); otherwise a
+   generation marker in the name. Model numbers without a marker
+   are not a generation. */
+function generationKey(p) {
+  const explicit = p.generation != null && String(p.generation).trim() !== ""
+    ? String(p.generation) : (p.gen != null && String(p.gen).trim() !== "" ? String(p.gen) : null);
+  const text = explicit != null ? explicit : String(p.name || "");
+  const m = /\b(?:gen(?:eration)?|version|mk|v)\.?\s*(\d+)\b/i.exec(text);
+  if (m) return "gen" + Number(m[1]);
+  if (explicit != null) {
+    const bare = /^\s*(\d+)\s*$/.exec(explicit);
+    if (bare) return "gen" + Number(bare[1]);
+    return explicit.toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  return "";
+}
+function brandKey(p) {
+  if (p.brand != null && String(p.brand).trim() !== "") {
+    return String(p.brand).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  const tok = String(p.name || "").trim().split(/\s+/)[0] || "";
+  return tok.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+function relatedPool(host, products) {
+  const sub = subcatKey(host), aud = audienceKey(host), gen = generationKey(host);
+  return products.filter(q => q.slug !== host.slug && q.pub === host.pub &&
+    subcatKey(q) === sub && audienceKey(q) === aud && generationKey(q) === gen);
+}
+/* Slots the pool can fill: brand cap first, relaxed when the cap
+   would leave the block short of RELATED_SLOTS. */
+function relatedAttainable(pool) {
+  const perBrand = {};
+  let capped = 0;
+  for (const q of pool) {
+    const b = brandKey(q);
+    perBrand[b] = (perBrand[b] || 0) + 1;
+    if (perBrand[b] <= RELATED_BRAND_CAP) capped++;
+  }
+  if (capped >= RELATED_SLOTS) return RELATED_SLOTS;
+  return Math.min(RELATED_SLOTS, pool.length); /* cap relaxed */
+}
+/* The avoidable-short judgement alone, so synthetic proofs can
+   exercise it without a candidate: a fault string when fewer
+   distinct neighbours rendered than the pool could fill, else
+   null. Excess, duplicates and price faults are judged in main. */
+function relatedShortFault(host, products, renderedDistinct) {
+  const pool = relatedPool(host, products);
+  const attainable = relatedAttainable(pool);
+  if (renderedDistinct >= attainable) return null;
+  return "avoidable short: rendered " + renderedDistinct + " of " + attainable +
+    " attainable related anchors (chosen pool " + pool.length + ")";
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -311,10 +440,12 @@ async function main() {
         ? (definite.length <= 1 ? "current claims agree: " : "current claims DISAGREE: ") + claimList
         : "no current stock claim rendered");
 
-    /* Check 6: related links and answer sentence prices. Related
-       prices are judged against the record price for each linked
-       slug; the answer sentence price against the headline price
-       element in the price box. Money compared in cents. */
+    /* Check 6: related links and answer sentence prices. The count
+       is faulted only for an avoidable short against the chosen
+       pool (relatedPool above); related prices are judged against
+       the record price for each linked slug; the answer sentence
+       price against the headline price element in the price box.
+       Money compared in cents. */
     const money = (t) => {
       const m = /\$\s*([\d,]+(?:\.\d{2})?)/.exec(t || "");
       return m ? Math.round(parseFloat(m[1].replace(/,/g, "")) * 100) : null;
@@ -322,8 +453,11 @@ async function main() {
     const relSection = doc.querySelector('section[aria-label="Related products"]');
     const relLinks = relSection ? Array.from(relSection.querySelectorAll('a.related-link[href^="#product="]')) : [];
     const relFaults = [];
+    const relSlugs = [];
     for (const a of relLinks) {
       const slug = decodeURIComponent(a.getAttribute("href").slice("#product=".length));
+      if (relSlugs.includes(slug)) relFaults.push(slug + " linked more than once");
+      else relSlugs.push(slug);
       const rec = bySlug[slug];
       if (!rec) { relFaults.push(slug + " not in record"); continue; }
       if (slug === p.slug) relFaults.push(slug + " links to itself");
@@ -334,11 +468,22 @@ async function main() {
       if (shown === null) relFaults.push(slug + " shows no related price");
       else if (shown !== wantCents) relFaults.push(slug + " shows " + shown + " cents, record " + wantCents + " cents");
     }
-    report(!!relSection && relLinks.length === 4 && relFaults.length === 0,
+    const relPool = relatedPool(p, products);
+    const relAttainable = relatedAttainable(relPool);
+    const shortFault = relatedShortFault(p, products, relSlugs.length);
+    if (shortFault) relFaults.push(shortFault);
+    if (relLinks.length > RELATED_SLOTS) {
+      relFaults.push(relLinks.length + " related anchors, more than the " + RELATED_SLOTS + " slots");
+    }
+    report(relFaults.length === 0,
       "related " + p.slug,
-      relSection
-        ? relLinks.length + " related anchors" + (relFaults.length ? "; faults: " + relFaults.join("; ") : "; every related price matches the record")
-        : "Related products block absent");
+      relLinks.length + " related anchors, chosen pool " + relPool.length +
+        ", attainable " + relAttainable +
+        (relSection ? "" : ", Related products block absent") +
+        (relFaults.length ? "; faults: " + relFaults.join("; ")
+          : relLinks.length < RELATED_SLOTS
+            ? "; short is unavoidable, the chosen pool itself is short; every related price matches the record"
+            : "; every related price matches the record"));
     const ansEl = doc.querySelector(".answer-summary");
     const headEl = doc.querySelector(".headline-price");
     const ansCents = ansEl ? money(ansEl.textContent) : null;
@@ -428,4 +573,10 @@ async function main() {
   process.exit(0);
 }
 
-main().catch(e => { console.error("render gate: crashed: " + (e && e.stack || e)); process.exit(1); });
+/* Exported for synthetic proofs of the related pool judgement;
+   running the file directly still runs the gate exactly as before. */
+if (require.main === module) {
+  main().catch(e => { console.error("render gate: crashed: " + (e && e.stack || e)); process.exit(1); });
+}
+module.exports = { normalizeSubcat, subcatKey, audienceKey, generationKey, brandKey,
+  relatedPool, relatedAttainable, relatedShortFault, RELATED_SLOTS, RELATED_BRAND_CAP };

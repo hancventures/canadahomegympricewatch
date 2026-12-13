@@ -1,0 +1,13 @@
+PASS neg avoidable short faults — avoidable short: rendered 3 of 4 attainable related anchors (chosen pool 4)
+PASS full 4 passes
+PASS pool size 4 via synonyms
+PASS strict pool is 2 — a,b
+PASS unavoidable short 2 passes
+PASS neg short of strict pool faults — avoidable short: rendered 1 of 2 attainable related anchors (chosen pool 2)
+PASS brand cap relaxed attainable 4
+PASS neg cap-relaxed short faults — avoidable short: rendered 3 of 4 attainable related anchors (chosen pool 4)
+PASS cap-relaxed full passes
+PASS empty pool 0 passes
+PASS both unstated subcat pools, stated excluded
+PASS explicit audience/generation govern
+PROOF PASSED all synthetic cases
