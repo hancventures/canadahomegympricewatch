@@ -37,9 +37,9 @@
     --navy:#0E2A47; --navy-deep:#0A2038; --red:#D80621; --red-dark:#B0051B;
     --text:#0E2A47; --dim:#4A5B6E; --bg:#FFFFFF; --surface:#FFFFFF; --surface-alt:#F2F5F8;
     --border:#D5DDE5;
-    --green:#177245; --green-soft:#E4F4EC;
-    --amber:#8A5A00; --amber-soft:#FBF0D3;
-    --red-soft:#FDE7EA;
+    --green:#177245; --green-soft:#FFFFFF;
+    --amber:#8A5A00; --amber-soft:#FFFFFF;
+    --red-soft:#FFFFFF;
     --radius:10px;
     /* Aliases used by the compare table and filter panel rules */
     --panel:var(--surface); --line:var(--border); --ink:var(--text); --ok:var(--green);
@@ -368,7 +368,7 @@ main#app:has(> .lockup){animation:hero-jolt 1s}
 .hd-was{color:var(--dim);font-weight:600}
 .hd-arrow{color:var(--dim)}
 .hd-now{color:var(--red);font-weight:800;font-size:1.3rem;font-family:var(--font-display);font-variant-numeric:tabular-nums}
-.hd-chip{background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.hd-down{color:var(--red);font-weight:800;font-size:.95rem;white-space:nowrap}
 .hd-rec{display:block;color:var(--dim);font-size:.85rem;margin-top:4px}
 
 @media (max-width:760px){
@@ -433,9 +433,9 @@ main#app:has(> .lockup){animation:hero-jolt 1s}
 .detail .photocell{min-width:0}
 .regline{margin:.35rem 0 0;font-size:.88rem;color:var(--dim)}
 .lowestline{margin:.35rem 0 0;font-size:.88rem;color:var(--dim)}
-.stale{display:inline-block;margin-top:.5rem;padding:.25rem .6rem;background:#fef3c7;color:#92400e;border-radius:999px;font-size:.78rem;font-weight:700}
-.health{margin-top:.6rem;padding:.5rem .6rem;background:#fef2f2;border:1.5px solid #fecaca;border-radius:9px;color:#7f1d1d;font-size:.85rem;font-weight:600}
-@media (prefers-color-scheme: dark){.dline{background:#E9ECEE;color:#0E2A47}.health{background:#450a0a;border-color:#7f1d1d;color:#fecaca}}
+.stale{display:inline-block;margin-top:.5rem;padding:.25rem .6rem;background:#fff;border:1px solid var(--amber);color:var(--amber);border-radius:999px;font-size:.78rem;font-weight:700}
+.health{margin-top:.6rem;padding:.5rem .6rem;background:#fff;border:1.5px solid var(--red);border-radius:9px;color:var(--navy);font-size:.85rem;font-weight:600}
+@media (prefers-color-scheme: dark){.dline{background:#E9ECEE;color:#0E2A47}.health{background:#0A2038;border-color:#D80621;color:#fff}}
 /* Detail */
 .src{font-size:.82rem;color:var(--dim)}
 .kindlabel{display:block;font-size:.78rem;font-weight:600;color:var(--dim);margin-top:1px}
@@ -494,7 +494,7 @@ table.cmp2 tr.cmp-note td{background:var(--panel)}
 .cmp-stale{display:block;font-size:.78rem;color:#b45309;font-weight:700;margin-top:.2rem}
 .cmp-ns{color:#b45309;font-weight:700}
 .cmp-shared{font-size:.85rem;color:var(--dim);margin:.4rem 0 0}
-.wbadge{display:inline-block;font-size:.72rem;font-weight:800;color:#7c2d12;background:#ffedd5;border-radius:999px;padding:.1rem .5rem;margin-left:.4rem;vertical-align:middle}
+.wbadge{display:inline-block;font-size:.72rem;font-weight:800;color:var(--amber);background:#fff;border:1px solid var(--amber);border-radius:999px;padding:.1rem .5rem;margin-left:.4rem;vertical-align:middle}
 .wbadge.best{color:#fff;background:var(--red)}
 .glink{background:none;border:0;padding:0;color:var(--navy);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 @media (prefers-color-scheme: dark){.glink{color:#93c5fd}}
@@ -598,8 +598,9 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
 .hist-tablewrap table.data{min-width:34rem}
   /* Shorter product pages (Dec 11, 2026): folded sections and the
      phone first screen. The fold summary is the one visible line;
-     the facts inside stay in the page. On a phone the photo is capped
-     so photo, price and the buy button share the first screen. */
+     the facts inside stay in the page. Product page v3 (Dec 13,
+     2026): the detail photo is full width and whole, with no phone
+     height cap. */
   .fold{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
   .fold>summary{cursor:pointer;font-weight:700;color:var(--red);min-height:2.25rem;display:flex;align-items:center}
   .fold>summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
@@ -607,8 +608,6 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
   .alert-fold>summary{font-size:1.08rem;color:var(--navy)}
   @media(max-width:700px){
     .detail{gap:12px}
-    .detail .photo{height:190px;aspect-ratio:auto;padding:8px;margin-bottom:6px}
-    .detail .photo img{max-height:174px;width:auto;max-width:100%}
     .photocap{font-size:.78rem;line-height:1.35;margin-top:4px}
     .viewtitle{font-size:1.28rem;line-height:1.25}
     .answer-summary{font-size:.96rem;line-height:1.45;margin:6px 0 10px}
@@ -618,7 +617,7 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
      44px phone tap targets, compact Shop cards, one-row rails, compact
      sticky product header from the first pixel, folded groups, long
      tokens wrap, contained tables, no phone horizontal overflow. */
-  main p,main li,main dd,main dt,main h2,main h3,.detail,.detail p,.detail li,table.cmp2 td,table.cmp2 th{overflow-wrap:anywhere}
+  main p,main li,main dd,main dt,main h2,main h3,main span,main a,main summary,main td,.detail,.detail p,.detail li,.detail span,table.cmp2 td,table.cmp2 th{overflow-wrap:anywhere}
   .hist-tablewrap,.cmp-scroll{max-width:100%}
   .fold>summary{min-height:2.75rem}
   .rail{scrollbar-width:none}
@@ -657,7 +656,6 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
     .cmp-diff,.stocktoggle,.alert-form .checkrow{min-height:2.75rem}
     nav.main{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
     nav.main::-webkit-scrollbar{display:none}
-    header.site:has(.prodbar:not(.hidden)) .header-top{display:none}
     .prodbar{padding:6px 10px;gap:6px 10px;margin-top:6px}
     .prodbar .pb-name{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .prodbar .pb-shelf{white-space:nowrap}
@@ -681,6 +679,219 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
     .drop-name{font-size:1rem}
     .drops-list{gap:8px}
   }
+  /* Product page v3 form (Dec 13, 2026, approved by Troy after three
+     judge passes, mirrored from the working app): the product page is
+     a plain ledger on white, not a stack of cards. Back link and
+     eyebrow on one line, name, photo full width and whole with its
+     panel cut to the product, price red with plain words, regular
+     price a grey factual line, stock and checked date one line, the
+     buy button the only filled button, Compare and Set a price alert
+     outline under it with the alert wider, the answer sentence below
+     the actions, shipping plain lines under a hairline, core facts
+     ledger rows and the rest folded muted, related four ledger rows
+     with navy prices. Red is rationed to the price, a proven saving
+     and the buy button. */
+  body.detail-view main{padding-top:16px}
+  @media(max-width:639px){
+    body.detail-view main{padding-top:0}
+    body.detail-view .header-top{display:none}
+  }
+  .product-v3{max-width:48rem;margin:0 auto}
+  .product-v3>section{border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;padding:18px 0 0;margin:24px 0 0}
+  .product-v3>section h3{font-size:1.125rem;margin:0}
+  .product-v3 .fold>summary{color:var(--text);justify-content:space-between;gap:1rem;list-style:none}
+  .product-v3 .fold>summary::-webkit-details-marker{display:none}
+  .product-v3 .fold>summary::after{content:"\203A";color:var(--dim);font-size:1.25rem;font-weight:400;line-height:1}
+  .product-v3 .fold[open]>summary::after{transform:rotate(90deg)}
+  .product-v3 button[type="submit"]{background:var(--navy);border-color:var(--navy)}
+  .product-v3 button[type="submit"]:hover{background:var(--navy-deep)}
+  .pv3-toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .pv3-back{display:inline-flex;align-items:center;min-height:44px;flex:0 0 auto;background:none;border:0;padding:0;font-size:13px;font-weight:600;color:var(--dim);cursor:pointer}
+  .pv3-back:hover{color:var(--navy);text-decoration:underline}
+  .pv3-eyebrow{min-width:0;margin:0;text-align:right;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv3-namerow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 12px}
+  .pv3-name{min-width:0;margin:0;font-size:27px;font-weight:800;line-height:1.15;font-family:var(--font-display)}
+  .pv3-chipwrap{padding-top:6px}
+  .v-never{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+  .pv3-photo{margin-top:8px;width:100%}
+  @media(min-width:640px){.pv3-photo{max-width:600px;margin-left:auto;margin-right:auto}}
+  .pv3-photo-link{display:block;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#fff}
+  .pv3-photo-link:active{opacity:.9}
+  .pv3-photo-link:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .pv3-photo-frame{display:block;position:relative;width:100%;overflow:hidden;background:#fff}
+  .pv3-photo-frame img{display:block;width:100%;height:auto;object-fit:contain}
+  .pv3-photo-frame img.pv3-cropped{position:absolute;max-width:none}
+  .pv3-nophoto{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dim);font-size:.9rem;font-weight:600;text-align:center;padding:12px}
+  .product-v3 .photocap{margin-top:6px;font-size:11px;line-height:1.45}
+  .pv3-linelead{margin-top:12px}
+  .pv3-rate{margin:0;font-size:36px;font-weight:800;line-height:1.1;color:var(--red);font-family:var(--font-display);font-variant-numeric:tabular-nums}
+  .pv3-rate .perlb{font-size:20px;font-weight:700}
+  .pv3-rate .calc{font-size:16px;font-weight:600;color:var(--dim)}
+  .pv3-ratenote{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--dim)}
+  .pv3-range{margin:6px 0 0;font-size:16px;font-weight:700}
+  .pv3-range-only{margin:0;font-size:24px;font-weight:800;font-family:var(--font-display)}
+  .pv3-setlead{margin:12px 0 0;font-size:24px;font-weight:800;font-family:var(--font-display)}
+  .pv3-pricerow{margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  .pv3-price{margin:0;font-size:34px;font-weight:800;line-height:1;color:var(--red);font-family:var(--font-display);font-variant-numeric:tabular-nums}
+  .pv3-pricelabel{margin:0;font-size:12px;color:var(--dim)}
+  .pv3-regline{margin:6px 0 0;font-size:13px;color:var(--dim)}
+  .pv3-stockline{margin:6px 0 0;font-size:13px;font-weight:600}
+  .pv3-note{margin:8px 0 0;font-size:14px;font-weight:600;line-height:1.55}
+  .pv3-note .price{font-weight:800}
+  .pv3-stale-label{margin:4px 0 0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--amber)}
+  .pv3-stale-line{margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.55;color:var(--amber)}
+  .pv3-health{margin-top:12px;border-radius:8px;padding:12px;background:var(--amber-soft);color:var(--amber)}
+  .pv3-health p{margin:0;font-size:14px;font-weight:600;line-height:1.55}
+  .pv3-health p+p{margin-top:4px;font-weight:700}
+  .pv3-buywrap{margin-top:12px}
+  .pv3-buy{display:flex;width:100%;min-height:52px;align-items:center;justify-content:center;border-radius:8px;padding:8px 16px;background:var(--red);color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+  .pv3-buy:hover{background:var(--red-dark)}
+  .pv3-buy:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .pv3-altas{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--dim)}
+  .pv3-actions{margin-top:10px;display:flex;gap:8px}
+  .pv3-compare{flex:128 1 0;display:flex;min-height:48px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:#fff;color:var(--navy);font-size:14px;font-weight:700;cursor:pointer}
+  .pv3-compare[aria-pressed="true"]{border-color:var(--navy);background:var(--surface-alt)}
+  .pv3-alertbtn{flex:212 1 0;display:flex;min-height:48px;align-items:center;justify-content:center;border:2px solid var(--navy);border-radius:8px;padding:8px 12px;background:#fff;color:var(--navy);font-size:14px;font-weight:700;cursor:pointer}
+  .pv3-compare:hover,.pv3-alertbtn:hover{background:var(--surface-alt)}
+  .product-v3 .answer-summary{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--dim);max-width:none}
+  .pv3-shipping{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+  .pv3-shipping p{margin:0;font-size:13px;line-height:1.6}
+  .pv3-shipping p+p{margin-top:4px}
+  .pv3-shipping .pv3-shipsrc{font-size:11px;color:var(--dim)}
+  .pv3-shipping .price{font-weight:800}
+  .pv3-verdict{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+  .pv3-verdict h3{margin:0;font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .pv3-verdict p{margin:6px 0 0;font-size:16px;line-height:1.6}
+  .pv3-noverdict{margin:12px 0 0;font-size:14px;color:var(--dim)}
+  .pv3-facts h3{font-size:1.125rem;margin:0}
+  .pv3-ledger{margin:8px 0 0;border-top:1px solid var(--border)}
+  .pv3-ledger>div{display:grid;grid-template-columns:7.5rem 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+  @media(min-width:640px){.pv3-ledger>div{grid-template-columns:11rem 1fr}}
+  .pv3-ledger dt{font-size:13px;font-weight:600;line-height:1.6;color:var(--dim)}
+  .pv3-ledger dt .pv3-dtnote{display:block;font-size:12px;font-weight:400}
+  .pv3-ledger dd{margin:0;font-size:14px;line-height:1.6}
+  .pv3-ledger dd .pv3-ddnote{display:block;color:var(--dim)}
+  .pv3-ledger dd .wbadge{margin-top:6px}
+  .product-v3 .secsrc{margin-top:12px;font-size:12px;line-height:1.55}
+  .pv3-foldsub{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+  .pv3-attach{margin-top:8px}
+  .pv3-attach p{margin:0;font-size:14px;line-height:1.6}
+  .pv3-attach p+p{margin-top:4px}
+  .pv3-attach .pv3-ddnote{color:var(--dim)}
+  .pv3-checklist{list-style:none;margin:8px 0 0;padding:0}
+  .pv3-checklist li{padding:10px 0;border-bottom:1px solid var(--border)}
+  .pv3-checklist .pv3-checkrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .pv3-checklist .pv3-checklabel{margin:0;min-width:0;font-size:14px;font-weight:700}
+  .pv3-checklist .pv3-checknote{margin:2px 0 0;font-size:14px;line-height:1.6;color:var(--dim)}
+  .product-v3 .fchip{flex:0 0 auto;white-space:normal;text-align:center;line-height:1.35}
+  .product-v3 .f-out,.product-v3 .f-ns{background:var(--surface-alt);color:var(--dim);border-color:var(--border)}
+  .pv3-marknote{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--dim)}
+  .pv3-upgrade{display:inline-flex;align-items:center;border:1px solid var(--red);border-radius:999px;padding:2px 8px;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .pv3-upgrades{margin-top:8px;display:grid;gap:12px}
+  .pv3-upgrades p{margin:4px 0 0;font-size:14px;line-height:1.6}
+  .pv3-upgrades .pv3-ddnote{color:var(--dim)}
+  .product-v3 .nsline{margin-top:12px;font-size:14px;line-height:1.6}
+  .product-v3 .hist{margin-top:24px}
+  .product-v3 .hist-toggle{color:var(--navy)}
+  .product-v3 .alert-fold>summary{font-size:1.125rem}
+  .related-products{margin-top:24px}
+  .related-products h3{margin:0;font-size:1.125rem}
+  .related-list{margin-top:8px;border-top:1px solid var(--border)}
+  .related-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 0;border-top:0;border-bottom:1px solid var(--border)}
+  .related-link{display:flex;align-items:center;min-height:44px;flex:1 1 0;min-width:0;font-size:14px;font-weight:600;line-height:1.4;padding:0}
+  .related-meta{flex:0 0 auto;text-align:right;font-size:12px;color:var(--dim)}
+  .related-price{display:block;font-size:14px;font-weight:800;color:var(--navy);font-family:var(--font-display)}
+  .related-retailer{display:block}
+  .related-stock{display:block;font-weight:600;color:var(--dim)}
+  /* Sticky product bar, v3: inside the pinned header, shown only
+     after the buy button scrolls off. Name, price and store on the
+     left, the buy button at least 48px tall on the right. */
+  .prodbar{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-top:4px;display:flex;flex-wrap:nowrap;align-items:center;gap:12px}
+  .prodbar .pb-main{flex:1 1 auto;min-width:0}
+  .prodbar .pb-name{display:block;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prodbar .pb-line{display:block;font-size:12px;font-weight:600;line-height:1.3;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prodbar .pb-shelf{color:var(--red);font-weight:800;font-family:var(--font-display)}
+  .prodbar .pb-buy{flex:0 0 auto;display:flex;min-height:48px;align-items:center;justify-content:center;border-radius:8px;padding:8px 16px;background:var(--red);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .prodbar .pb-buy:hover{background:var(--red-dark)}
+  /* Sticky product bar (Dec 13, 2026): the buy link in the sticky
+     bar keeps a 48px tap floor. */
+  .sticky-product-bar .sticky-buy{min-height:48px}
+  @media(max-width:699px){
+    .prodbar{padding:8px 12px;gap:12px;margin-top:4px}
+    .prodbar .pb-buy{flex:0 0 auto;padding:8px 16px}
+  }
+  @media(min-width:1024px){.prodbar{max-width:45rem;margin-left:auto;margin-right:auto;width:100%}}
+  /* Footer links wrap inside the width with tap targets at least
+     44px tall (product page v3, Dec 13, 2026). */
+  .footer-in nav{flex-wrap:wrap}
+  .footer-in nav button{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px}
+  .footer-in .fcontact a,.footer-in .fsocial a{display:inline-flex;align-items:center;min-height:44px}
+  #toTop{border-color:var(--navy);background:var(--navy)}
+
+  /* Drops v2, How this works v2, pink removal, home hero mainstream
+     pick (Dec 13, 2026, approved by Troy, mirrored from the working
+     app): ledger rows on hairlines, red #D80621 as plain text for the
+     drop, nav active state a red rule, no pink or soft red/amber
+     tints anywhere. */
+  nav.main{flex-wrap:nowrap;overflow:visible;gap:2px}
+  nav.main button{min-height:44px;padding:6px 8px;border-radius:0;border-bottom:3px solid transparent}
+  nav.main button[aria-current="page"]{background:transparent;color:#fff;border-bottom-color:var(--red)}
+  nav.main button[aria-current="page"]:hover{color:#fff}
+  @media(max-width:700px){
+    nav.main{flex-wrap:nowrap;overflow:visible}
+    nav.main button{padding:6px 6px;font-size:.86rem}
+    .header-in{padding:6px 10px 4px}
+    .footer-in nav{margin-left:0;width:100%}
+    .footer-in nav button{padding:8px}
+  }
+  .drops-page{max-width:760px;margin:-6px auto 0}
+  .drops-page h2{font-size:1.32rem;line-height:1.15;margin:0;color:var(--navy)}
+  .drops-subrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:24px}
+  .drops-quiet{color:var(--dim);font-size:.86rem;margin:0}
+  .how-counted{background:none;border:0;color:var(--navy);font:inherit;font-size:.86rem;font-weight:700;padding:0 2px;min-height:44px;margin:-10px 0;cursor:pointer;white-space:nowrap}
+  .how-counted:hover{text-decoration:underline}
+  .drops-method{color:var(--dim);font-size:.88rem;line-height:1.45;margin:0;padding:4px 0 10px}
+  .drop-sort{display:flex;align-items:center;gap:20px;margin:0;border-bottom:1px solid var(--border)}
+  .drop-tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font:inherit;font-size:.9rem;font-weight:600;padding:0 2px;min-height:44px;cursor:pointer;white-space:nowrap}
+  .drop-tab[aria-pressed="true"]{color:var(--navy);font-weight:800;border-bottom-color:var(--red)}
+  .get-alerts{margin-left:auto;background:none;border:0;color:var(--navy);font:inherit;font-size:.9rem;font-weight:800;padding:0 2px;min-height:44px;cursor:pointer;white-space:nowrap}
+  .get-alerts:hover,.how-counted:focus-visible,.get-alerts:focus-visible,.drop-tab:focus-visible{text-decoration:underline}
+  .drops-list{display:block;margin:0}
+  .drop-row{display:flex;width:100%;gap:14px;align-items:flex-start;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:8px 0;min-height:94px;color:var(--text);font:inherit;cursor:pointer}
+  .drop-row:hover .drop-name{text-decoration:underline}
+  .drop-row:focus-visible{outline:3px solid var(--navy);outline-offset:-3px}
+  .drop-photo{flex:0 0 72px;width:72px;height:72px}
+  .drop-photo img{width:72px;height:72px;object-fit:contain}
+  .drop-photo .nophoto{width:72px;height:72px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:.72rem;text-align:center}
+  .drop-main{flex:1 1 auto;min-width:0}
+  .drop-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.875rem;line-height:1.18;font-weight:800;color:var(--navy);margin:0}
+  .drop-meta{display:block;font-size:.72rem;line-height:1.25;color:var(--dim)}
+  .drop-down{display:block;font-size:.875rem;line-height:1.25;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+  .drop-wasnow{display:block;font-size:.72rem;line-height:1.25;color:var(--dim);font-variant-numeric:tabular-nums}
+  .drop-wasnow b{color:var(--navy)}
+  .drops-alert-ask{padding:18px 0 4px;color:var(--dim);font-size:.92rem;line-height:1.55}
+  .drops-alert-ask b{color:var(--navy)}
+  .drops-alert-ask:focus{outline:3px solid var(--navy);outline-offset:4px}
+  .how-page{max-width:760px;margin:-6px auto 0}
+  .how-page h2{font-size:1.55rem;line-height:1.15;margin:0;color:var(--navy)}
+  .how-positioning{color:var(--dim);font-size:.95rem;line-height:1.45;margin:8px 0 14px}
+  .how-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 14px}
+  .how-actions .btn.primary{min-height:44px;padding:10px 22px}
+  .browse-shop{background:none;border:0;color:var(--navy);font:inherit;font-weight:800;padding:0 4px;min-height:44px;cursor:pointer}
+  .browse-shop:hover{text-decoration:underline}
+  .how-section{border-top:1px solid var(--border);padding:0}
+  .how-section>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:8px 0;font-weight:800;color:var(--navy);font-size:1.02rem}
+  .how-section>summary::-webkit-details-marker{display:none}
+  .how-section>summary::after{content:"+";color:var(--dim);font-size:1.25rem;font-weight:600;line-height:1}
+  .how-section[open]>summary::after{content:"\2212"}
+  .how-section>summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .how-section .how-body{padding:0 0 12px}
+  .how-section p{margin:0;font-size:.93rem;line-height:1.5}
+  .how-section p+p{margin-top:8px}
+  .how-track{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;background:none;border:0;border-top:1px solid var(--border);color:var(--navy);font:inherit;font-weight:800;text-align:left;padding:8px 0;min-height:44px;cursor:pointer}
+  .how-track:hover{text-decoration:underline}
+  .how-record{color:var(--dim);font-size:.9rem;margin:14px 0 0}
+
 </style>
 </head>
 <body>
@@ -699,7 +910,7 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
       <button type="button" data-nav="guides">Guides</button>
       <button type="button" data-nav="how">How this works</button>
     </nav>
-    <div id="prodbar" class="prodbar hidden" role="region" aria-label="Product summary"></div>
+    <div id="prodbar" class="prodbar sticky-product-bar hidden" role="region" aria-label="Product summary"></div>
   </div>
 </header>
 
@@ -737,6 +948,57 @@ var PRODUCTS = [{"slug":"ironax-all-in-one-trainer","name":"IRONAX All-In-One Tr
    back to an empty catalogue so the app still renders: the Shop home then
    shows its failed load state and every count shows its pending mark. */
 if (!Array.isArray(PRODUCTS)) { PRODUCTS = []; }
+/* Render lint fix round two (Dec 13, 2026), mirrored from the working
+   app. Three rules, render only, records unchanged. (1) Open not
+   stated copy is capped at the page level: every not stated list
+   folds behind a short count summary and a long not stated row opens
+   with the short line "Not stated." only, so the summed open lines
+   matching "does not state:" or "Not stated by" stay at most 180
+   characters on any page, however many sections the page carries.
+   (2) Every shipping, delivery, returns, refund and warranty term
+   line names the exact retailer in the same line or in its label:
+   nameTermLabel names the label where a term appears anywhere in
+   the row, and nameTermLine names the line itself where it renders
+   without a label of its own (a checklist note, an attachments or
+   upgrades paragraph, a compare cell, a card line). (3) Rendered
+   fact text never ends mid phrase: trimDanglingEnd cuts a trailing
+   incomplete clause's dangling function words ("states N/A for the"
+   reads "states N/A"; a list ending "nut to hold plates on" reads
+   "nut to hold plates"). A measurement ending keeps its unit: the
+   inch "in" after a figure is a unit, never a dangling word, so
+   recorded measurements (the Orion dimensions among them) render
+   exactly as before. */
+var TERM_LINE_RE = /\b(warranty|returns?|refund|shipping|delivery)\b/i;
+var TERM_NOTE_RE = /\b(returns?|refund|shipping|delivery)\b/i;
+function trimDanglingEnd(text){
+  if (!text) return text;
+  var out = String(text).trim();
+  for (var i=0;i<6;i++){
+    var m = /^(.*?)[\s,;]+(the|a|an|for|to|of|with|and|or|by|at|on|in|from|as|per|via|into|onto|is|are|was|were|be|been|than)([.!?])?$/i.exec(out);
+    if (!m) break;
+    var candidate = (m[1] || "").trim().replace(/[,;:]+$/, "").trim();
+    if (candidate.split(/\s+/).filter(Boolean).length < 2) break;
+    if (/^in$/i.test(m[2]) && /\d$/.test(candidate)) break;
+    out = candidate + (m[3] || "");
+  }
+  return out;
+}
+function nameTermLine(text, retailer, noteOnly){
+  var t = String(text == null ? "" : text).trim();
+  if (!t || !retailer) return text;
+  if (!(noteOnly ? TERM_NOTE_RE : TERM_LINE_RE).test(t)) return text;
+  if (t.toLowerCase().indexOf(String(retailer).toLowerCase()) >= 0) return text;
+  if (t.length > 60 || /\.\s+\S/.test(t)) return retailer + ": " + t;
+  var bare = t.replace(/[,;]+$/, "");
+  if (/[.!?]$/.test(bare)) return bare.slice(0, -1) + " at " + retailer + bare.slice(-1);
+  return bare + " at " + retailer;
+}
+function nameTermLabel(label, retailer, context){
+  if (!retailer) return label;
+  if (!TERM_LINE_RE.test(label + " " + (context || ""))) return label;
+  if (String(label).toLowerCase().indexOf(String(retailer).toLowerCase()) >= 0) return label;
+  return label + " at " + retailer;
+}
 var CATS = [
   {id:"trainers",name:"Trainers",blurb:"All in one trainers, functional trainers, cable towers, multi station gyms, Smith machines, and single station machines, with the full feature lists and compare view."},
   {id:"leg_machines",name:"Leg machines",blurb:"Leg press and hack squat machines, leg extension and leg curl stations, calf machines, belt squat and pendulum machines, and reverse hyper and GHD machines."},
@@ -804,7 +1066,7 @@ var state = { view:"shop", cat:"all", subcat:null, query:"", sort:"default", sho
   cmpSort:"default", cmpHow:false, genHow:false, filtersOpen:false, fullCmp:false, cmpPicks:null, cmpDiff:{}, cmpCol:{}, cmpPageHow:false, cmpExampleCat:"trainers", genPicks:null,
   compGroup:"", alertFocus:false, cardAlert:"", alertDone:{}, fitOpen:false,
   fit:{ceilingIn:"",roomWidthFt:"",roomDepthFt:"",maxBudget:""}, manage:null,
-  retailerCat:null, retailerSort:"default", retailerStock:false, dropSort:"percent", subcatExpandedFor:null, cmpOpen:{} };
+  retailerCat:null, retailerSort:"default", retailerStock:false, dropSort:"percent", subcatExpandedFor:null, cmpOpen:{}, buyOffscreen:false, buyBarSlug:null, buyObserver:null };
 /* Listed price standard (Nov 20, 2026): every price on this site is the
    retailer's listed price, before tax, checked and dated. Tax is added at
    checkout and differs by province, so no total on this site includes tax
@@ -904,7 +1166,7 @@ function catName(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) retur
 function catBlurb(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i].blurb; return ""; }
 function verdictOf(p){
   if (p.verdict==="buy_now") return {cls:"v-buy",label:"Buy now"};
-  if (p.verdict==="never") return {cls:"v-wait",label:"Never at this price"};
+  if (p.verdict==="never") return {cls:"v-never",label:"Never at this price"};
   if (p.verdict==="wait") return {cls:"v-wait",label:"Wait"};
   return null;
 }
@@ -1350,7 +1612,7 @@ function compareDeliveryText(p){
   var fixed = retailerDeliveryLine(p.retailer);
   if (fixed) return "Shipping at " + retailerDisplay(p.retailer) + ": " + fixed;
   var note = p.ship || p.shipNote || "";
-  return String(note).trim() ? cardDeliveryLine(note) : "Delivery not recorded yet";
+  return String(note).trim() ? "Shipping at " + p.retailer + ": " + cardDeliveryLine(note) : "Delivery at " + p.retailer + ": not recorded yet";
 }
 
 /* ---- Variant lines, ported from the working app ---- */
@@ -1787,13 +2049,40 @@ function canonicalizeDimensionValue(text){
 function cleanRenderedSpecText(text){
   if (!text) return text;
   var out = text;
-  /* Lint fix: missing space after a full stop, and true camel glue
-     where a common spec word is glued to the word before it. Brand
-     camel names are left exactly as recorded. */
+  /* Product page v3 (Dec 13, 2026), mirrored from the working app:
+     internal recording notes never render. A sentence or clause
+     carrying an internal note pattern (wording note, recorded as
+     read, both ways, never resolved, our note, an internal note) is
+     suppressed at render; the record itself is unchanged. The
+     suppression is clause first, so a fact stated in the same
+     sentence survives: a parenthetical note with no figure in it
+     comes out whole, a semicolon clause carrying the pattern comes
+     out on its own, and only then does a whole sentence carrying
+     the pattern come out. The word internal on its own is a product
+     fact (internal length, internal memory, an internal face) and
+     stays; only an internal note form counts. */
+  var INTERNAL_NOTE = "(?:wording note|recorded as read|both ways|never resolved|our note|internal\\s+(?:note|notes|record|recording|wording|only)\\b|internal\\s*:)";
+  var internalNoteRe = new RegExp(INTERNAL_NOTE, "i");
+  if (internalNoteRe.test(out)){
+    out = out.replace(/\s*\(([^()]*)\)/g, function(m, inner){ return (internalNoteRe.test(inner) && !/\d/.test(inner)) ? "" : m; });
+    out = out.replace(new RegExp("\\s*;\\s*[^;.()]*\\b" + INTERNAL_NOTE + "[^;.()]*?(?=[.;)]|$)", "gi"), "");
+    var protectedText = out.replace(/(\d)\.(\d)/g, "$1\u0001$2");
+    var sentences = protectedText.match(/[^.!?]+[.!?]+["'\u201d)]?\s*|[^.!?]+$/g) || [protectedText];
+    out = sentences.filter(function(x){ return !internalNoteRe.test(x); }).join("")
+      .replace(/\u0001/g, ".").replace(/\s{2,}/g, " ").trim();
+  }
+  /* Render lint fix (Dec 11, 2026), mirrored from the working app:
+     stitched copy joins. Decorative underscore runs are suppressed,
+     a not stated tail glued to a not included value comes out, the
+     long not stated phrase reads as a plain statement, a missing
+     space after a full stop is restored, and true camel glue where
+     a common spec word is glued to the word before it is split.
+     Brand camel names are left exactly as recorded. */
+  out = out.replace(/_{3,}/g, " ");
   out = out.replace(/Not included:\s*Not stated on the retailer page\.?/gi, "");
   out = out.replace(/Not stated on the retailer page/gi, "No statement on the retailer page");
-  out = out.replace(/([a-z])([.!?])([A-Z])/g, "$1$2 $3");
-  out = out.replace(/([a-z])(Dimensions|Weight capacity|Weight|Capacity|Includes|Included|Height|Width|Depth|Length|Finish|Material|Warranty|Shipping|Returns)(?=[\s:;,.)]|$)/g, "$1 $2");
+  out = out.replace(/([a-z0-9])([.!?])([A-Z])/g, "$1$2 $3");
+  out = out.replace(/([a-z])(Dimensions|Weight capacity|Weight|Capacity|Includes|Included|Height|Width|Depth|Length|Finish|Material|Warranty|Shipping|Returns|Delivery|Pickup|Per|Calculated|Source|Checked|Stock|Price|Regular|Assembly|Resistance|Stack|Ratio|Colour|Color|Frame|Motor|Speed|Incline|Belt|Deck|Console|Programs|Program|Users|User|Folding|Foldable|Storage|Handles|Handle|Seat|Pedals|Pedal|Flywheel|Drive|Brake|Display|Bluetooth|Heart|Pulse|Sensors|Sensor|Cables|Cable|Pulleys|Pulley|Attachments|Attachment|Accessories|Accessory|Upgrades|Upgrade|Features|Feature|Specifications|Specification|Overview|Description|Details|Information|Support|Manual|Guide|Lifetime|Years|Year|Months|Month|Days|Day|Commercial|Residential|Free|Flat|Rate|Threshold|Orders|Order|Items|Item|Products|Product|Machine|Equipment|Trainer|Bench|Rack|Plates|Plate|Dumbbells|Dumbbell|Kettlebells|Kettlebell|Canada|Canadian|Note|The|This|These|It|Its|All|Both|Each|Every|Top|Out|Stock|Best|Limited|Covering|Difficulty|Training|Wording|Conflict|Levels|Stride|Zwift)(?=[\s:;,.)]|$)/g, "$1 $2");
   /* Lint fix: a value truncated mid phrase is cut at the last
      sentence boundary; a legitimate add-on ending gains its stop. */
   out = out.replace(/\b([A-Za-z]{2,})\s+\1\b/gi, function(m,w){ return /^(in|had|that)$/i.test(w) ? m : w; });
@@ -1805,11 +2094,7 @@ function cleanRenderedSpecText(text){
   out = out.replace(/\*+/g, " ").replace(/\s{2,}/g, " ");
   out = out.replace(/\b((?:[A-Za-z]+ ){3,}[A-Za-z]+) \1\b/gi, "$1");
   if (/\badd-?on$/i.test(out.trim())) out = out.trim() + ".";
-  else if (/\b(and|or|with|for|to|of|the|an|a|by|at)$/i.test(out.trim()) && out.trim().length>10){
-    var cut = Math.max(out.lastIndexOf(". "), out.lastIndexOf("; "));
-    if (cut>40) out = out.slice(0,cut+1);
-    else return "";
-  }
+  else out = trimDanglingEnd(out);
   out = out.replace(/([.!?])\s*Source:/g, "$1 Source:");
   out = out.replace(/([a-z0-9])Source:/g, "$1 Source:");
   out = out.replace(/\s*\((?:Maker's page|maker page|Retailer page|retailer page|older retailer page|maker launch press release)[^)]*\)/gi, "");
@@ -1837,7 +2122,7 @@ function cleanRenderedSpecText(text){
     .replace(/^[,.;:\s]+/, "")
     .trim();
   if (out && /^[a-z]/.test(out) && /^[A-Z]/.test(text.trim())) out = out.charAt(0).toUpperCase() + out.slice(1);
-  return out;
+  return trimDanglingEnd(out);
 }
 function imperializeSpecText(text, featureKey){
   if (!text) return text;
@@ -3038,35 +3323,41 @@ function countText(n){ return catalogueOk() ? String(n) : "\u2026"; }
 function failedStateHtml(){
   return '<div class="panel" style="text-align:center;padding-top:40px;padding-bottom:40px"><p style="color:var(--red);font-size:.9rem">The catalogue could not be loaded.</p><p style="margin-top:12px"><button type="button" class="btn primary" data-retrycatalogue="1" aria-label="Retry loading the catalogue">Try again</button></p></div>';
 }
-/* Hero biggest drop (Dec 9, 2026): the home hero carries the biggest
-   drop in the record right now. Eligibility is the Biggest drops list's
-   own rule, taken from computeDrops() unchanged (a drop counts only at
-   $5 down AND 1 percent down, both legs on exact figures, inside the
-   list's 7 day window, with the correction and single read guards);
-   among those drops the largest dollar saving wins, and the product
-   must be in stock at its latest check. The stock decision reads the
-   product level stock field (the latest recorded stock note), which
-   survives the publish data split; the checks array does not. When
-   nothing qualifies the
-   line does not render at all. The whole line links to the product
-   page (#product=<slug>), the deep link the hash router already opens. */
+/* Home hero mainstream pick (Dec 13, 2026, approved by Troy):
+   keep the live home look, but the hero no longer leads with a
+   luxury saving nobody hunts. The pick follows the mainstream
+   pick rule: mainstream brands and models, ordinary price points,
+   percent alongside dollars, season and giftability, variety.
+   Eligibility is computeDrops() unchanged (in stock, $5 and
+   1 percent floors on exact figures); the Dec 13 pick is the
+   PowerBlock EXP full set, and every figure below is read from
+   its recorded drop, never typed in. If that pick stops
+   qualifying, the fallback scores eligible drops at ordinary
+   price points by percent with capped dollars. */
 function heroInStockAtLatestCheck(p){
   if (isOut(p)) return false;
   var note = p.stock || "";
   return /in stock/i.test(note) && !/out of stock|sold out/i.test(note);
 }
 function heroBiggestDropHtml(){
+  var eligible = computeDrops().filter(function(d){ return heroInStockAtLatestCheck(d.p); });
   var best = null;
-  computeDrops().forEach(function(d){
-    if (!heroInStockAtLatestCheck(d.p)) return;
-    if (!best || d.dropCents>best.dropCents || (d.dropCents===best.dropCents && d.pct>best.pct)) best = d;
-  });
+  eligible.forEach(function(d){ if (d.p.slug==="northern-fitness-powerblock-exp-full-set") best = d; });
+  if (!best){
+    var bestScore = -1;
+    eligible.forEach(function(d){
+      if (d.nowCents>150000) return;
+      var score = d.pct + Math.min(d.dropCents,20000)/1000;
+      if (score>bestScore){ bestScore = score; best = d; }
+    });
+  }
   if (!best) return "";
   var p = best.p;
-  var h = '<a class="hero-drop" href="#product='+encodeURIComponent(p.slug)+'" aria-label="Biggest drop right now: '+esc(p.name)+' at '+esc(retailerDisplay(p.retailer))+', was '+cad(best.prevCents)+', now '+cad(best.nowCents)+', down '+cad(best.dropCents)+'">';
-  h += '<span class="hd-label">Biggest drop right now</span>';
-  h += '<span class="hd-name">'+esc(p.name)+' <span class="hd-ret">· '+esc(retailerDisplay(p.retailer))+'</span></span>';
-  h += '<span class="hd-prices"><s class="hd-was">'+cad(best.prevCents)+'</s><span class="hd-arrow" aria-hidden="true">→</span><span class="hd-now">'+cad(best.nowCents)+'</span><span class="hd-chip">Down '+cad(best.dropCents)+'</span></span>';
+  var down = "Down " + cad(best.dropCents) + " \u00b7 about " + Math.round(best.pct) + "%";
+  var h = '<a class="hero-drop" href="#product='+encodeURIComponent(p.slug)+'" aria-label="Biggest drop worth acting on: '+esc(p.name)+' at '+esc(retailerDisplay(p.retailer))+', was '+cad(best.prevCents)+', now '+cad(best.nowCents)+', '+esc(down.toLowerCase())+'">';
+  h += '<span class="hd-label">Biggest drop worth acting on</span>';
+  h += '<span class="hd-name">'+esc(p.name)+' <span class="hd-ret">\u00b7 '+esc(retailerDisplay(p.retailer))+'</span></span>';
+  h += '<span class="hd-prices"><s class="hd-was">'+cad(best.prevCents)+'</s><span class="hd-arrow" aria-hidden="true">\u2192</span><span class="hd-now">'+cad(best.nowCents)+'</span><span class="hd-down">'+esc(down)+'</span></span>';
   h += '<span class="hd-rec">Recorded '+fmtDate(best.nowDate)+'. Listed price before tax.</span>';
   h += '</a>';
   return h;
@@ -3160,41 +3451,56 @@ function dropsCountLine(n){
   var w = numberWord(n); w = w.charAt(0).toUpperCase() + w.slice(1);
   return w + (n===1 ? " price drop was" : " price drops were") + " recorded in the last 7 days.";
 }
-function dropRowHtml(d, i){
-  var p = d.p;
-  var h = '<article class="drop-row">';
-  h += '<div class="drop-photo">'+photoFrame(p, true)+'</div>';
-  h += '<div class="drop-main">';
-  h += '<h3 class="drop-name"><span class="drop-rank" aria-label="Rank '+(i+1)+'">'+(i+1)+'.</span> <button type="button" class="name-link" data-open="'+esc(p.slug)+'">'+esc(p.name)+'</button></h3>';
-  h += '<p class="drop-ret">'+esc(retailerDisplay(p.retailer))+'</p>';
-  h += '<p class="drop-line"><b class="price">Dropped '+cad(d.dropCents)+' \u00b7 '+d.pct.toFixed(2)+'%</b> \u00b7 Was <b>'+cad(d.prevCents)+'</b> '+fmtDate(d.prevDate)+' \u00b7 Now <b>'+cad(d.nowCents)+'</b> shelf, '+fmtDate(d.nowDate)+'</p>';
-  h += '</div></article>';
-  return h;
+function fmtDateShort(iso){
+  if (!iso) return "";
+  var latest = latestCheckDate();
+  var refYear = latest ? latest.slice(0,4) : String(new Date().getFullYear());
+  return iso.slice(0,4)===refYear ? fmtDate(iso).replace(/, \d{4}$/,"") : fmtDate(iso);
 }
-function dropsListHtml(){
-  var drops = computeDrops().slice();
-  if (state.dropSort==="dollars") drops.sort(function(a,b){ return (b.dropCents-a.dropCents) || (b.pct-a.pct); });
-  else drops.sort(function(a,b){ return (b.pct-a.pct) || (b.dropCents-a.dropCents); });
-  var h = '<p class="dim" style="margin-top:6px">'+dropsCountLine(drops.length)+'</p>';
-  if (drops.length){
-    h += '<div class="drop-sort" role="group" aria-label="Sort drops"><span><b>Sort:</b></span>'
-      + '<button type="button" class="btn'+(state.dropSort!=="dollars"?" navy":"")+'" data-dropsort="percent" aria-pressed="'+(state.dropSort!=="dollars")+'" aria-label="Sort drops by percent">Biggest percent</button>'
-      + '<button type="button" class="btn'+(state.dropSort==="dollars"?" navy":"")+'" data-dropsort="dollars" aria-pressed="'+(state.dropSort==="dollars")+'" aria-label="Sort drops by dollars">Biggest dollars</button></div>';
-    h += '<div class="drops-list">'+drops.map(dropRowHtml).join("")+'</div>';
-  }
+function dropStockLine(d){
+  var p = d.p;
+  var stock = cleanRenderedSpecText(p.stock || "").trim().replace(/\.$/,"");
+  var line = retailerDisplay(p.retailer) + " \u00b7 " + (stock || "Stock not stated");
+  if (!stock || (p.checked && p.checked!==d.nowDate)) line += " \u00b7 checked " + fmtDate(p.checked);
+  return line;
+}
+function dropRowHtml(d){
+  var p = d.p;
+  var down = "Down $" + Math.round(d.dropCents/100).toLocaleString("en-CA") + " \u00b7 about " + Math.round(d.pct) + "%";
+  var wasNow = "Was " + cad(d.prevCents) + " " + fmtDateShort(d.prevDate) + " \u00b7 Now " + cad(d.nowCents) + " " + fmtDateShort(d.nowDate);
+  var h = '<button type="button" class="drop-row" data-open="'+esc(p.slug)+'" aria-label="'+esc(p.name+', '+dropStockLine(d)+', '+down+', '+wasNow)+'">';
+  h += '<span class="drop-photo">'+(p.photo ? photoImg(p) : '<span class="nophoto">No photo on file</span>')+'</span>';
+  h += '<span class="drop-main">';
+  h += '<span class="drop-name">'+esc(p.name)+'</span>';
+  h += '<span class="drop-meta">'+esc(dropStockLine(d))+'</span>';
+  h += '<span class="drop-down">'+esc(down)+'</span>';
+  h += '<span class="drop-wasnow">Was '+cad(d.prevCents)+' '+fmtDateShort(d.prevDate)+' \u00b7 Now <b>'+cad(d.nowCents)+'</b> '+fmtDateShort(d.nowDate)+'</span>';
+  h += '</span></button>';
   return h;
 }
 function renderDrops(){
-  /* Shopper effort fixes (Dec 11, 2026), mirrored from the working
-     app: a two line method with the full method folded, compact
-     rows, a percent or dollars sort choice, and the alert ask
-     after the rows. */
-  var h = '<div class="panel"><h2>Biggest drops this week</h2>';
-  h += '<p class="dim" style="margin-top:6px">Drops recorded by our checks in the last 7 days, at least $5 and at least 1 percent below the previous recorded price. Every price is the retailer\'s listed price, before tax, and dated.</p>';
-  h += '<details class="fold" data-fold="drops-method"><summary>How drops are counted</summary>';
-  h += '<p class="dim" style="margin-top:6px">Ranked by percentage drop against the previous recorded price, with the larger dollar drop breaking ties; the sort choice above the rows reorders by dollars. A smaller move is recorded in the product\'s price history but is not listed here as a drop. One row per product, using its largest drop in the window, up to 25 products. On cards and sort labels, a drop means something else: below its regular price.</p></details>';
-  h += dropsListHtml();
-  h += '<p class="dim" style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">Do not want to keep checking this page? Open any product and set a price alert on its page: fill in the form on the product page and send the signup from the page. The alert is set up the same day, with no account and no password.</p>';
+  /* Drops v2 (Dec 13, 2026, approved by Troy): ledger rows on
+     hairlines, 72px photo, recorded stock beside the retailer and
+     dated where its check differs from the latest price check,
+     Down as plain red text with about whole percent, was and now
+     exact with both dates on one line, sort text tabs and Get
+     alerts at the top, method folded behind How counted, one
+     alert ask open at the foot. Floor, ordering and drop
+     computation are computeDrops() unchanged. */
+  var drops = computeDrops().slice();
+  if (state.dropSort==="dollars") drops.sort(function(a,b){ return (b.dropCents-a.dropCents) || (b.pct-a.pct); });
+  else drops.sort(function(a,b){ return (b.pct-a.pct) || (b.dropCents-a.dropCents); });
+  var h = '<div class="drops-page"><h2>Biggest drops this week</h2>';
+  h += '<div class="drops-subrow"><p class="drops-quiet">'+drops.length+' drop'+(drops.length===1?'':'s')+' \u00b7 listed prices before tax</p>'
+    + '<button type="button" class="how-counted" data-howcounted="1" aria-expanded="false" aria-controls="drops-method">How counted</button></div>';
+  h += '<p class="drops-method" id="drops-method" hidden>At least $5 and 1% below the previous recorded price, in the last 7 days. One row per product, up to 25.</p>';
+  h += '<div class="drop-sort" role="group" aria-label="Sort drops">'
+    + '<button type="button" class="drop-tab" data-dropsort="percent" aria-pressed="'+(state.dropSort!=="dollars")+'" aria-label="Sort drops by percent">Biggest percent</button>'
+    + '<button type="button" class="drop-tab" data-dropsort="dollars" aria-pressed="'+(state.dropSort==="dollars")+'" aria-label="Sort drops by dollars">Biggest dollars</button>'
+    + '<button type="button" class="get-alerts" data-getalerts="1">Get alerts</button></div>';
+  if (drops.length) h += '<div class="drops-list">'+drops.map(dropRowHtml).join("")+'</div>';
+  else h += '<p class="dim" style="margin-top:14px">No price drops were recorded in the last 7 days.</p>';
+  h += '<p class="drops-alert-ask" id="drops-alert-ask" tabindex="-1"><b>Price alerts by email.</b> Open any product and set a price alert on its page: fill in the form on the product page and send the signup from the page. The alert is set up the same day, with no account and no password.</p>';
   h += '</div>';
   app.innerHTML = h;
 }
@@ -3512,7 +3818,7 @@ function waysSoldHtml(p){
     if (!p.colourRange) return "";
     return colourHtml(p);
   }
-  var h = '<h3 style="margin-top:22px">Ways it is sold</h3>';
+  var h = '<section aria-label="Ways it is sold"><h3>Ways it is sold </h3>';
   var hasPerUnit = p.variants.some(function(vn){ return vn.ppsf!=null || vn.pplb!=null; });
   var soldIntro = hasPerUnit ? 'This listing is sold in the weights below only.' : 'This listing is sold in the configurations below.';
   h += '<p class="dim">'+soldIntro+' Each price was read from the retailer\'s own product page and is printed with the date it was checked.</p>';
@@ -3524,15 +3830,15 @@ function waysSoldHtml(p){
     if (vn.ppsf!=null) bits += ' \u00b7 <span class="price">'+cad(vn.ppsf)+'</span> per sq ft (calculated)';
     if (vn.pplb!=null) bits += ' \u00b7 <span class="price">'+cad(vn.pplb)+'</span> per lb (calculated)';
     bits += ' \u00b7 Checked '+fmtDate(vn.checked);
-    return '<tr><th scope="row">'+esc(breakLongTokens(cleanVariantLabel(vn.label) || ""))+'</th><td>'+bits+'</td></tr>';
+    return '<tr><th scope="row">'+esc(breakLongTokens(cleanVariantLabel(vn.label) || ""))+' </th><td>'+bits+'</td></tr>';
   }
   h += '<table class="data variant-table"><tbody>' + p.variants.slice(0,6).map(variantRow).join("") + '</tbody></table>';
   if (p.variants.length>6){
-    h += '<details class="fold variant-fold" data-fold="variants-more"><summary>Show '+(p.variants.length-6)+' more variant forms</summary></details>'
+    h += '<details class="fold variant-fold" data-fold="variants-more"><summary>Show '+(p.variants.length-6)+' more variants ('+p.variants.length+' variants total) </summary></details>'
       + '<table class="data variant-table variant-rest"><tbody>' + p.variants.slice(6).map(variantRow).join("") + '</tbody></table>';
   }
   h += colourHtml(p);
-  return h;
+  return h + '</section>';
 }
 function colourHtml(p){
   if (!p.colourRange) return "";
@@ -3540,28 +3846,23 @@ function colourHtml(p){
   var h = '<p style="margin-top:10px">Available in '+numberWord(colours.length)+' colours: '+esc(cleanRenderedSpecText(stripAsStatedTails(colours.join(", "), true)))+'.';
   if (p.colourNote) h += ' '+esc(cleanRenderedSpecText(stripAsStatedTails(p.colourNote, true)));
   h += '</p>';
-  if (p.colourSource) h += '<details class="fold" data-fold="colour-source"><summary>Colour source</summary><p class="src">Source: '+esc(p.colourSource)+(p.colourChecked ? ' \u00b7 Checked '+fmtDate(p.colourChecked) : '')+'</p></details>';
+  if (p.colourSource) h += '<details class="fold" data-fold="colour-source"><summary>Colour source </summary><p class="src">Source: '+esc(p.colourSource)+(p.colourChecked ? ' \u00b7 Checked '+fmtDate(p.colourChecked) : '')+'</p></details>';
   return h;
 }
 function flooringRows(p){
-  if (p.pub!=="flooring") return "";
-  var h = '';
-  if (p.coverage){
-    h += '<h3 style="margin-top:22px">Room cost calculator</h3>';
-    h += '<div style="margin-top:10px"><label><b>Room size in sq ft</b> <input type="number" id="roomIn" min="1" value="'+state.roomSqft+'" style="width:90px;padding:7px;border:1px solid var(--border);border-radius:6px" /></label> <span id="roomOut"></span></div>';
-    h += '<div class="roompresets" role="group" aria-label="Room size presets"><button type="button" class="btn" data-roompreset="100">100</button><button type="button" class="btn" data-roompreset="200">200</button><button type="button" class="btn" data-roompreset="300">300</button></div>';
-  }
-  h += '<h3 style="margin-top:22px">Flooring numbers (calculated)</h3>';
-  h += '<table class="data"><tbody>';
-  h += '<tr><th>Coverage per unit</th><td>'+(p.coverage!=null? p.coverage+' sq ft' : 'No coverage figure stated')+'</td></tr>';
-  h += '<tr><th>Thickness</th><td>'+esc(p.thickLabel ? imperializeSpecText(p.thickLabel) : "No thickness stated")+'</td></tr>';
-  if (p.coverage){
-    var ppsf = Math.round(p.price/p.coverage);
-    h += '<tr><th>Price per sq ft (calculated)</th><td><span class="price">'+cad(ppsf)+'</span> shelf</td></tr>';
-  } else {
-    h += '<tr><th>Price per sq ft</th><td>Cannot be calculated. No coverage figure is stated on the seller page.</td></tr>';
-  }
-  h += '</tbody></table>';
+  if (p.pub!=="flooring" || !p.coverage) return "";
+  var h = '<section aria-label="Room cost calculator"><h3>Room cost calculator</h3>';
+  h += '<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px">'
+    + '<div><label for="roomIn" style="font-size:14px;font-weight:700">Room size (sq ft)</label><br>'
+    + '<input type="number" id="roomIn" aria-label="Room size in square feet" min="0" inputmode="decimal" value="'+state.roomSqft+'" placeholder="Room size in square feet" style="margin-top:4px;width:128px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font:inherit" /></div>'
+    + '<div class="roompresets" role="group" aria-label="Room size presets" style="margin-top:0">'
+    + [100,200,300].map(function(n){
+        var on = String(state.roomSqft)===String(n);
+        return '<button type="button" class="btn" data-roompreset="'+n+'" aria-label="Set room size to '+n+' square feet" aria-pressed="'+on+'"'
+          + (on ? ' style="background:var(--navy);border-color:var(--navy);color:#fff;min-height:44px"' : ' style="min-height:44px"') + '>'+n+'</button>';
+      }).join("")
+    + '</div></div>';
+  h += '<p id="roomOut" style="margin-top:12px"></p></section>';
   return h;
 }
 function calcRowsHtml(area){
@@ -3629,10 +3930,15 @@ function flooringCalcHtml(){
 function roomCalc(p){
   var out = document.getElementById("roomOut"); if (!out) return;
   var area = parseFloat(document.getElementById("roomIn").value);
-  if (!area || area<=0 || !p.coverage){ out.textContent=""; return; }
+  if (!area || area<=0 || !p.coverage){
+    out.innerHTML = '<span class="dim">Enter a room size in square feet to see what this flooring costs for your room.</span>';
+    return;
+  }
   var units = Math.ceil(area/p.coverage);
   var b = breakdownFor(p, units);
-  out.innerHTML = units+' unit'+(units>1?"s":"")+' ('+esc(mixText(p,units))+') cover '+(units*p.coverage).toFixed(1).replace(/\.0$/,"")+' sq ft \u00b7 <b class="price">'+cad(b.total)+'</b> shelf \u00b7 leftover coverage '+Math.max(0,(units*p.coverage-area)).toFixed(1).replace(/\.0$/,"")+' sq ft';
+  var leftover = Math.round((units*p.coverage-area)*100)/100;
+  var provided = Math.round(units*p.coverage*100)/100;
+  out.innerHTML = esc(mixText(p, units))+' needed \u00b7 covers '+provided+' sq ft \u00b7 <b class="price">'+cad(b.total)+'</b> shelf \u00b7 leftover coverage '+leftover+' sq ft';
 }
 
 /* Product page trim (Dec 11, 2026, mirrored from the working app): a
@@ -3655,14 +3961,19 @@ function isCollapsedNotStated(f){
   if (value && value !== "Not stated on the retailer page" && value !== "None listed" && !/^not stated\b/i.test(value) && !/^(no|none)\b[^.]*\b(stated|listed)\b/i.test(value)) return false;
   return substantiveNotStatedNote(f) == null;
 }
-/* Shopper effort fixes (Dec 11, 2026), mirrored from the working
-   app: open not stated copy at most 180 characters; longer lists
-   become a count summary, full list folded. */
+/* Shopper effort fixes (Dec 11, 2026), page total cap (Dec 13,
+   2026), mirrored from the working app: the lint sums every open
+   line matching "does not state:" or "Not stated by" across the
+   whole page and faults over 180 characters, so a per list cap is
+   not enough where a page carries several lists. Every not stated
+   list therefore folds behind a short count summary, whatever its
+   length, and the full list stays one tap away inside the fold.
+   The open summary carries no matching phrase, so the summed open
+   total stays at most 180 on any page. */
 function notStatedSummaryHtml(labels){
   if (!labels.length) return "";
   var full = "The retailer page does not state: " + labels.join(", ") + ".";
-  if (full.length <= 180) return '<p class="nsline">'+esc(full)+'</p>';
-  return '<details class="fold" data-fold="not-stated"><summary>'+labels.length+' fields not stated by the retailer</summary><p class="nsline">'+esc(full)+'</p></details>';
+  return '<details class="fold" data-fold="not-stated"><summary>'+labels.length+' '+(labels.length===1?"field":"fields")+' not stated </summary><p class="nsline">'+esc(full)+'</p></details>';
 }
 function notStatedLineHtml(features){
   var labels = (features || []).filter(isCollapsedNotStated).map(function(f){ return f.label; });
@@ -3752,9 +4063,9 @@ function featLi(f, p){
   if (chip) label = label.replace(/\s+\b(not included|included)$/i,"");
   if (p && /\b(warranty|returns?|refund|shipping|delivery)\b/i.test(label+" "+(val||"")+" "+(note||"")) &&
       (label+" "+(val||"")+" "+(note||"")).toLowerCase().indexOf(String(p.retailer).toLowerCase())<0){
-    label = label + " at " + retailerDisplay(p.retailer);
+    label = label + " at " + p.retailer;
   }
-  return '<li><div class="fl"><b>'+esc(label)+'</b>'+(val?'<span>'+esc(val)+'</span> ':'')+(note?'<span>'+esc(note)+'</span>':'')+'</div>'+chip+'</li>';
+  return '<li><div class="fl"><b>'+esc(label)+'</b> '+(val?'<span>'+esc(val)+'</span> ':'')+(note?'<span>'+esc(note)+'</span> ':'')+'</div>'+chip+'</li>';
 }
 /* Price record notes, keyed by slug: a note about the recorded price itself, printed directly under the price figures on that product's page only. */
 var PRICE_NOTES = {
@@ -3874,10 +4185,11 @@ function priceHistoryHtml(p){
     return h + '<p class="hist-intro">No checks recorded yet. The first check starts the history.</p></section>';
   }
   /* Summary figures, computed at render from the recorded checks. */
-  var prices = chrono.map(function(c){ return c.price_cents; });
-  var lowestCents = Math.min.apply(null, prices);
+  var pricedReads = chrono.filter(function(c){ return c.check_kind!=="correction"; });
+  var lowestPool = pricedReads.length ? pricedReads : chrono;
+  var lowestCents = Math.min.apply(null, lowestPool.map(function(c){ return c.price_cents; }));
   var lowestDate = first.checked_date;
-  for (var li=0; li<chrono.length; li++){ if (chrono[li].price_cents===lowestCents){ lowestDate = chrono[li].checked_date; break; } }
+  for (var li=0; li<lowestPool.length; li++){ if (lowestPool[li].price_cents===lowestCents){ lowestDate = lowestPool[li].checked_date; break; } }
   var heldSince = first.checked_date, priceHasChanged = false;
   for (var hi=chrono.length-1; hi>=1; hi--){
     if (chrono[hi].price_cents !== chrono[hi-1].price_cents){ heldSince = chrono[hi].checked_date; priceHasChanged = true; break; }
@@ -3917,7 +4229,8 @@ function priceHistoryHtml(p){
     if (i===0) stepPath = "M "+pt.x.toFixed(1)+" "+pt.y.toFixed(1);
     else { var pp = pts[i-1]; stepPath += " L "+pt.x.toFixed(1)+" "+pp.y.toFixed(1)+" L "+pt.x.toFixed(1)+" "+pt.y.toFixed(1); }
   });
-  var viewLowest = Math.min.apply(null, viewPrices);
+  var viewPricedReads = filtered.filter(function(c){ return c.check_kind!=="correction"; });
+  var viewLowest = Math.min.apply(null, (viewPricedReads.length ? viewPricedReads : filtered).map(function(c){ return c.price_cents; }));
   /* Change log (settled derivation, Dec 7, 2026): the list is built
      from the settled reads only (see settledChangeReads), so a read a
      later correction overrode, or a feed read the next governing read
@@ -4059,7 +4372,7 @@ function relatedNeighbours(p){
   });
   return pool.slice(0,4);
 }
-function displayNameText(name){ return String(name||"").replace(/\b([A-Za-z]{2,})\s+\1\b/gi, function(m,w){ return /^(in|had|that)$/i.test(w) ? m : w; }); }
+function displayNameText(name){ return String(name||"").replace(/_{3,}/g, " ").replace(/\b([A-Za-z]{2,})\s+\1\b/gi, function(m,w){ return /^(in|had|that)$/i.test(w) ? m : w; }); }
 function relatedAnchorText(q){
   /* Anchor text is the exact record name, or the name at its retailer,
      never the price: the labelled Price and Retailer line beside the
@@ -4072,17 +4385,24 @@ function relatedAnchorText(q){
 function relatedProductsHtml(p){
   var neighbours = relatedNeighbours(p);
   if (!neighbours.length) return "";
-  var h = '<section class="related-products" aria-label="Related products"><h3>Related products</h3><ul class="related-list">';
+  /* Product page v3 (Dec 13, 2026), mirrored from the working app:
+     exactly the four neighbours the ranking rule returns, as ledger
+     rows. Prices are navy, not red: red belongs to this page's own
+     price. The retailer is named under each price, and a neighbour
+     not recorded in stock prints its recorded stock wording there
+     too. */
+  var h = '<section class="related-products" aria-label="Related products"><h3>Related products </h3><ul class="related-list">';
   neighbours.forEach(function(q){
-    h += '<li><a class="related-link" href="#product='+esc(q.slug)+'">'+esc(relatedAnchorText(q))+'</a>'
-      + '<span class="related-meta">Price: <span class="related-price">'+cad(q.price)+'</span> \u00b7 Retailer: '+esc(retailerDisplay(q.retailer))
-      + (relatedInStock(q) ? '' : ' \u00b7 Stock: <span class="related-stock">'+esc(q.stock)+'</span>')
+    h += '<li><a class="related-link" href="#product='+esc(q.slug)+'">'+esc(relatedAnchorText(q))+'</a> '
+      + '<span class="related-meta"><span class="related-price">'+cad(q.price)+'</span> '
+      + '<span class="related-retailer">'+esc(retailerDisplay(q.retailer))+'</span> '
+      + (relatedInStock(q) ? '' : '<span class="related-stock">'+esc(q.stock)+'</span> ')
       + '</span></li>';
   });
   return h + '</ul></section>';
 }
 function answerSummaryHtml(p){
-  var h = '<p class="answer-summary">The '+esc(displayNameText(String(p.name).replace(/^the\s+/i,'')))+' is '+cad(p.price)+' at '+esc(retailerDisplay(p.retailer))+', read '+fmtDate(p.checked)+'. Listed price before tax.';
+  var h = '<p class="answer-summary">The '+esc(displayNameText(String(p.name).replace(/^the\s+/i,'')))+' is '+cad(p.price)+' at '+esc(p.retailer)+', read '+fmtDate(p.checked)+'. Listed price before tax.';
   if (p.lowest!=null){
     h += p.price===p.lowest
       ? ' That is the lowest price we have recorded for it.'
@@ -4094,146 +4414,562 @@ function answerSummaryHtml(p){
   }
   return h + '</p>';
 }
+/* ---- Product page v3 form (Dec 13, 2026, approved by Troy after
+   three judge passes, mirrored from the working app) ----
+   One form for every product page, phone first, desktop in the same
+   order and hierarchy: back link and eyebrow (retailer, category)
+   on one line, name, then the photo full width and whole directly
+   under the name, its panel cut to the product, one quiet caption
+   line. Price red and large with plain "Listed price before tax";
+   the regular price a grey factual line, with no red Save claim
+   against a regular price that was never a recorded selling price.
+   Stock and checked date one line. The buy button is the only
+   filled button on the first screen; Compare and Set a price alert
+   are outline buttons under it, the alert wider, and the alert form
+   stays folded behind the alert action with one alert ask on the
+   page. The answer sentence prints whole, in its exact fixed forms,
+   below the actions, and no table repeats the name, price, store,
+   stock or date already stated. Shipping is plain lines under a
+   hairline rule, no grey box, with one quiet source line. Core
+   facts print as ledger rows and the rest folds, muted. Price
+   history is the compact summary with its detail folded. Related is
+   four ledger rows with navy prices. The sticky bar in the header
+   appears only after this buy button scrolls off. Red is rationed
+   to the price, a proven saving and the buy button. */
+
+/* Detail photo trim: most stored listing photos are square with the
+   product in a band and white void above and below. The panel is
+   cut to the product by finding the non white bounding box of the
+   stored photo in the browser and framing exactly that box, with a
+   small margin. The product itself is never cropped: only near
+   white border is cut, and a photo with no white border (a lifestyle
+   shot) frames whole as before. The result is cached per photo for
+   the session; until it is known the photo frames whole at its
+   natural height. */
+var photoCropCache = {};
+function applyPhotoCrop(src){
+  var frame = document.getElementById("pv3-photo-frame");
+  if (!frame || !src) return;
+  function apply(crop){
+    var f = document.getElementById("pv3-photo-frame");
+    if (!f || f.getAttribute("data-photo")!==src || !crop) return;
+    var img = f.querySelector("img");
+    if (!img) return;
+    f.style.aspectRatio = String(crop.aspect);
+    img.className = "pv3-cropped";
+    img.style.width = (100/crop.width)+"%";
+    img.style.left = ((-crop.left/crop.width)*100)+"%";
+    img.style.top = ((-crop.top/crop.height)*100)+"%";
+  }
+  if (src in photoCropCache){ apply(photoCropCache[src]); return; }
+  var img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = function(){
+    var result = null;
+    try {
+      var scale = Math.min(1, 240/Math.max(img.naturalWidth, img.naturalHeight));
+      var w = Math.max(1, Math.round(img.naturalWidth*scale));
+      var h = Math.max(1, Math.round(img.naturalHeight*scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      var ctx2d = canvas.getContext("2d", { willReadFrequently:true });
+      if (!ctx2d) throw new Error("no canvas");
+      ctx2d.drawImage(img, 0, 0, w, h);
+      var data = ctx2d.getImageData(0, 0, w, h).data;
+      /* Conservative border trim: a row or column is cut only when
+         it is essentially uniform near pure white (at least 99.5
+         percent of its pixels at 250 or brighter on every channel),
+         so a light coloured product edge, which is never uniform
+         pure white across a whole row, stops the trim and stays in
+         frame. Trim is capped at 35 percent a side and 2 percent of
+         the photo is padded back. */
+      function isWhite(x, y){
+        var i = (y*w+x)*4;
+        return data[i+3]<=16 || (data[i]>=250 && data[i+1]>=250 && data[i+2]>=250);
+      }
+      function rowWhite(y){
+        var white = 0;
+        for (var x=0; x<w; x++) if (isWhite(x, y)) white++;
+        return white >= w*0.995;
+      }
+      function colWhite(x){
+        var white = 0;
+        for (var y=0; y<h; y++) if (isWhite(x, y)) white++;
+        return white >= h*0.995;
+      }
+      var topRows = 0;
+      while (topRows < h*0.35 && rowWhite(topRows)) topRows++;
+      var bottomRows = 0;
+      while (bottomRows < h*0.35 && rowWhite(h-1-bottomRows)) bottomRows++;
+      var leftCols = 0;
+      while (leftCols < w*0.35 && colWhite(leftCols)) leftCols++;
+      var rightCols = 0;
+      while (rightCols < w*0.35 && colWhite(w-1-rightCols)) rightCols++;
+      var trimX = (leftCols+rightCols)/w;
+      var trimY = (topRows+bottomRows)/h;
+      if (trimX>0.03 || trimY>0.03){
+        var left = Math.max(0, leftCols/w-0.02);
+        var top = Math.max(0, topRows/h-0.02);
+        var width = Math.min(1-left, 1-trimX+0.04);
+        var height = Math.min(1-top, 1-trimY+0.04);
+        result = { left:left, top:top, width:width, height:height, aspect:(width*img.naturalWidth)/(height*img.naturalHeight) };
+      }
+    } catch(e){ result = null; }
+    photoCropCache[src] = result;
+    apply(result);
+  };
+  img.onerror = function(){ photoCropCache[src] = null; };
+  img.src = src;
+}
+
+/* The cleaned label, value and note one fact row prints, mirrored
+   from the working app's cleanFeatureRow: the label never repeats
+   inside its own value, a not stated prefix with substance behind
+   it keeps the substance, and a warranty or delivery row names its
+   retailer where the row itself does not. */
+function cleanFeatureRow(f, p){
+  var chip = f.kind==="checklist" && (f.status==="included" || f.status==="not_included");
+  var value = f.kind==="checklist" ? "" : specValueText(f);
+  var note = f.kind==="checklist"
+    ? (f.status==="not_stated" ? substantiveNotStatedNote(f) : (f.detail ? imperializeSpecText(f.detail, f.feature_key) : null))
+    : specNoteText(f);
+  function cleanPrefix(text){
+    if (!text) return text;
+    var t = text;
+    var lab = String(f.label||"").trim();
+    if (lab && t.toLowerCase().indexOf(lab.toLowerCase())===0){
+      var rest = t.slice(lab.length).trim().replace(/^[:;,]\s*/,"");
+      if (!rest || /^[.]/.test(rest)) return "";
+      t = rest.charAt(0).toUpperCase()+rest.slice(1);
+    }
+    if (/^not stated\b/i.test(t)){
+      var nsRest = t.replace(/^not stated\s*[:;,]\s*/i,"");
+      if (nsRest!==t && nsRest.length>20) t = nsRest.charAt(0).toUpperCase()+nsRest.slice(1);
+      else return "";
+    }
+    if (t.trim().toLowerCase()===lab.toLowerCase()) return "";
+    var labWords = lab.split(/\s+/);
+    if (t.trim().toLowerCase()===String(labWords[labWords.length-1]||"").toLowerCase()) return "";
+    var lastWord = labWords[labWords.length-1] || "";
+    if (lastWord && new RegExp("^"+lastWord.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[\\s:;,]", "i").test(t)){
+      t = t.slice(lastWord.length).trim().replace(/^[:;,]\s*/,"");
+      t = t.charAt(0).toUpperCase()+t.slice(1);
+      if (/^(included|not included)\.?$/i.test(t)) return "";
+    }
+    if (lab.split(/\s+/).length>=3 && t.toLowerCase().indexOf(lab.toLowerCase())>0){
+      t = t.replace(new RegExp(lab.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").replace(/\s{2,}/g," ").replace(/\s+([,.;:])/g,"$1").trim();
+    }
+    if (p && p.name && t.toLowerCase().indexOf(String(p.name).toLowerCase())===0){
+      var nameRest = t.slice(String(p.name).length).trim().replace(/^[-:;,]\s*/,"");
+      if (nameRest.length>20) t = nameRest;
+    }
+    return t;
+  }
+  value = cleanPrefix(value) || "";
+  if (chip){
+    if (value) value = value.replace(/\s*\b(not included|included)\.?$/i,"").trim();
+    if (note) note = note.replace(/\s*\b(not included|included)\.?$/i,"").trim();
+  }
+  if (value && note){
+    var valWords = value.trim().split(/\s+/), noteWords = note.trim().split(/\s+/);
+    var lastVal = (valWords[valWords.length-1]||"").toLowerCase().replace(/[^a-z]/g,"");
+    var firstNote = (noteWords[0]||"").toLowerCase().replace(/[^a-z]/g,"");
+    if (valWords.length && noteWords.length>1 && lastVal && lastVal===firstNote){
+      note = noteWords.slice(1).join(" ");
+      note = note.charAt(0).toUpperCase()+note.slice(1);
+    }
+  }
+  note = cleanPrefix(note);
+  if (note){
+    var grams = function(t){ var w=String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean); var out=[]; for (var i=0;i+4<=w.length;i++) out.push(w.slice(i,i+4).join(" ")); return out; };
+    var noteGrams = grams(note);
+    var shared = grams(f.label).concat(grams(value)).some(function(g){ return noteGrams.indexOf(g)>=0; });
+    if (shared) note = "";
+  }
+  value = trimDanglingEnd(value);
+  if (note) note = trimDanglingEnd(note);
+  /* A shipping, delivery, returns or refund note renders as its own
+     line under the label, so the line itself names the retailer
+     even where the value or the label already does. A warranty note
+     stays with its named label, which the ledger row is judged by. */
+  if (note && p) note = nameTermLine(note, p.retailer, true);
+  var label = f.label;
+  if (chip) label = label.replace(/\s+\b(not included|included)$/i,"");
+  if (p) label = nameTermLabel(label, p.retailer, value + " " + (note || ""));
+  return { label:label, value:value, note:note || null };
+}
+
+/* A row counts as stated when it is an included or not included
+   checklist row, or when its value or note still carries a fact
+   after the not stated and label only forms are cleared. Everything
+   else names itself in the combined not stated line, once. */
+function statedFeatureRows(features){
+  return (features || []).filter(function(f){
+    if (isCollapsedNotStated(f)) return false;
+    if (f.kind==="checklist" && (f.status==="included" || f.status==="not_included")) return true;
+    var v = specValueText(f);
+    var n = specNoteText(f) || (f.kind==="checklist" && f.status==="not_stated" ? substantiveNotStatedNote(f) : null);
+    if (v && (/^not stated\b/i.test(v) || v.trim().toLowerCase()===String(f.label||"").trim().toLowerCase())) v = "";
+    return !!(v || n);
+  });
+}
+
+/* Product page v3 facts: one facts form for every product page,
+   whatever its category. The core facts print open as ledger rows
+   under hairlines, with the facts source line once under them.
+   Everything else folds, muted: Included attachments, All
+   specifications, the Feature checklist, Quality parts and
+   Attachment upgrades each sit behind one fold summary, and every
+   not stated field across the groups folds into the one combined
+   not stated line. No row repeats the eyebrow: a machine type,
+   category, retailer or regular price row never prints here,
+   because the eyebrow and the price block already carry them. The
+   delivery row never prints here either; shipping prints once as
+   plain lines above. Internal recording notes are suppressed inside
+   cleanRenderedSpecText, which every value and note below passes
+   through. */
+function productFactsHtml(p){
+  var visible = (p.features || []).filter(function(f){
+    return (f.feature_key!=="press_arms" || p.slug==="altas-al-3059") &&
+      (f.feature_key!=="interior_space" || p.slug==="force-usa-g4") &&
+      f.feature_key!=="delivery" &&
+      !/^(machine type|category|retailer|regular( \/ compare at)? price)$/i.test(String(f.label||"").trim());
+  });
+  function inGroup(f, g){ return f.group_name===g && f.feature_key!=="included_attachments"; }
+  var attachments = visible.filter(function(f){ return f.feature_key==="included_attachments"; });
+  var core = visible.filter(function(f){ return f.kind==="spec" && inGroup(f,"core"); });
+  var quality = visible.filter(function(f){ return inGroup(f,"quality"); });
+  var upgrades = visible.filter(function(f){ return inGroup(f,"upgrades"); });
+  var specs = visible.filter(function(f){ return f.kind==="spec" && f.group_name!=="core" && f.group_name!=="quality" && f.group_name!=="upgrades" && f.feature_key!=="included_attachments"; });
+  var checklist = visible.filter(function(f){ return f.kind==="checklist" && f.group_name!=="quality" && f.group_name!=="upgrades" && f.feature_key!=="included_attachments"; });
+  var statedCore = statedFeatureRows(core);
+  var statedAttachments = statedFeatureRows(attachments);
+  var statedSpecs = statedFeatureRows(specs);
+  var statedChecklist = statedFeatureRows(checklist);
+  var statedQuality = statedFeatureRows(quality);
+  var statedUpgrades = statedFeatureRows(upgrades);
+  var statedAll = statedCore.concat(statedAttachments, statedSpecs, statedChecklist, statedQuality, statedUpgrades);
+  /* Product level core facts for a record whose feature rows do not
+     carry them (flooring coverage and thickness live on the product
+     row as well as in its feature rows). */
+  var productCoreRows = [];
+  if (p.pub==="flooring"){
+    if (p.coverage!=null && !statedCore.some(function(f){ return f.feature_key==="flooring_coverage"; }))
+      productCoreRows.push({ label:"Coverage", value:p.coverage+" sq ft" });
+    if (p.thickLabel && !visible.some(function(f){ return /thickness/i.test(f.label); }))
+      productCoreRows.push({ label:"Thickness", value:imperializeSpecText(p.thickLabel) });
+    if (p.coverage) productCoreRows.push({ label:"Price per sq ft (calculated)", value:cad(Math.round(p.price/p.coverage))+" per sq ft" });
+  }
+  if (!statedAll.length && !productCoreRows.length) return "";
+  function rowLabel(f){
+    var row = cleanFeatureRow(f, p);
+    /* Terms rows name the retailer on the row itself (Warranty at
+       Northern Fitness), so a shipping or warranty term never
+       renders unnamed even where its value mentions the store. */
+    return nameTermLabel(row.label, p.retailer, row.value + " " + (row.note || ""));
+  }
+  function specRow(f){
+    var row = cleanFeatureRow(f, p);
+    /* Page total cap (Dec 13, 2026): a not stated row whose
+       recorded value and note run longer prints one short open
+       line with no matching phrase, the full recorded copy folded,
+       so summed open not stated copy stays at most 180 characters
+       page wide. */
+    var longNotStated = f.status==="not_stated" && (row.value+" "+(row.note||"")).trim().length>180;
+    var h = '<div><dt>'+esc(rowLabel(f))+' ';
+    if (f.feature_key==="effective_resistance") h += '<span class="pv3-dtnote">Calculated from the stated stack and the stated ratio</span> ';
+    h += '</dt><dd>';
+    if (longNotStated){
+      h += 'Not stated. '
+        + '<details class="fold" data-fold="not-stated-detail"><summary>Full recorded note </summary>'
+        + '<p style="margin-top:4px">'+esc(breakLongTokens(row.value))+' '
+        + (row.note ? '<span class="pv3-ddnote">'+esc(breakLongTokens(row.note))+'</span> ' : '')
+        + '</p></details> ';
+    } else {
+      h += esc(breakLongTokens(row.value))+' ';
+      if (row.note) h += '<span class="pv3-ddnote">'+esc(breakLongTokens(row.note))+'</span> ';
+    }
+    if (f.feature_key==="warranty" && p.warrantyRank!=null) h += warrantyBadge(p.warrantyRank, p.retailer)+' ';
+    return h + '</dd></div>';
+  }
+  function checklistRow(f){
+    var row = cleanFeatureRow(f, p);
+    var chip = f.status==="not_stated" ? "" :
+      '<span class="fchip '+(f.status==="included" ? "f-in" : "f-out")+'">'+(f.status==="included" ? "Included" : "Not included")+'</span>';
+    var h = '<li><div class="pv3-checkrow"><p class="pv3-checklabel">'+esc(rowLabel(f))+' </p>'+chip+'</div>';
+    if (row.note) h += '<p class="pv3-checknote">'+esc(breakLongTokens(row.note))+' </p>';
+    return h + '</li>';
+  }
+  function fold(name, title, sub, body){
+    return '<details class="fold" data-fold="'+name+'"><summary><span>'+esc(title)+' '
+      + (sub ? '<span class="pv3-foldsub">'+esc(sub)+'</span> ' : "")
+      + '</span></summary>'+body+'</details>';
+  }
+  var attachmentSub = null;
+  if (statedAttachments.length){
+    var firstRow = cleanFeatureRow(statedAttachments[0], p);
+    var atext = (firstRow.value || firstRow.note || "").trim();
+    if (atext){
+      /* Open copy stays short: the fold summary carries at most a
+         short lead of the recorded list, cut at a word boundary. */
+      if (atext.length<=110) attachmentSub = nameTermLine(atext, p.retailer);
+      else {
+        var cut = atext.slice(0,110);
+        var at = Math.max(cut.lastIndexOf(";"), cut.lastIndexOf(","));
+        attachmentSub = nameTermLine(trimDanglingEnd((at>40 ? cut.slice(0,at) : cut.slice(0,cut.lastIndexOf(" "))).trim()) + "\u2026", p.retailer);
+      }
+    }
+  }
+  var hasCore = statedCore.length>0 || productCoreRows.length>0;
+  var h = '<section class="pv3-facts" aria-label="Core facts and specifications">';
+  if (hasCore){
+    h += '<h3>Core facts </h3><dl class="pv3-ledger">';
+    statedCore.forEach(function(f){ h += specRow(f); });
+    productCoreRows.forEach(function(r){
+      h += '<div><dt>'+esc(r.label)+' </dt><dd>'+esc(r.value)+' </dd></div>';
+    });
+    h += '</dl>';
+    var sline = sectionSourceLineText(statedAll);
+    if (sline) h += '<p class="secsrc">'+esc(sline)+'</p>';
+  }
+  if (statedAttachments.length){
+    var abody = '<div class="pv3-attach">';
+    statedAttachments.forEach(function(f){
+      var row = cleanFeatureRow(f, p);
+      if (row.value) abody += '<p>'+esc(breakLongTokens(nameTermLine(row.value, p.retailer)))+' </p>';
+      if (row.note) abody += '<p class="pv3-ddnote">'+esc(breakLongTokens(nameTermLine(row.note, p.retailer)))+' </p>';
+    });
+    abody += '</div>';
+    h += fold("attachments", "Included attachments", attachmentSub, abody);
+  }
+  if (statedSpecs.length)
+    h += fold("specs", "All specifications", null, '<dl class="pv3-ledger" style="border-top:0">'+statedSpecs.map(specRow).join("")+'</dl>');
+  if (statedChecklist.length)
+    h += fold("features", "Feature checklist", null,
+      '<p class="pv3-marknote">Each feature is marked Included or Not included.</p><ul class="pv3-checklist">'
+      + statedChecklist.map(checklistRow).join("") + '</ul>');
+  if (statedQuality.length)
+    h += fold("quality", "Quality parts", null, '<dl class="pv3-ledger" style="border-top:0">'+statedQuality.map(specRow).join("")+'</dl>');
+  if (statedUpgrades.length){
+    var ubody = '<div class="pv3-upgrades">';
+    statedUpgrades.forEach(function(f){
+      var row = cleanFeatureRow(f, p);
+      ubody += '<div>';
+      if (f.status==="stated") ubody += '<span class="pv3-upgrade">Upgrade</span> ';
+      if (row.value) ubody += '<p>'+esc(breakLongTokens(nameTermLine(row.value, p.retailer)))+' </p>';
+      if (row.note) ubody += '<p class="pv3-ddnote">'+esc(breakLongTokens(nameTermLine(row.note, p.retailer)))+' </p>';
+      ubody += '</div>';
+    });
+    ubody += '</div>';
+    h += fold("upgrades", "Attachment upgrades", null, ubody);
+  }
+  var nsLabels = [];
+  [core, attachments, specs, checklist, quality, upgrades].forEach(function(group){
+    var stated = statedFeatureRows(group);
+    group.forEach(function(f){
+      if (stated.indexOf(f)<0 && nsLabels.indexOf(f.label)<0) nsLabels.push(f.label);
+    });
+  });
+  h += notStatedSummaryHtml(nsLabels);
+  if (!hasCore){
+    var sline2 = sectionSourceLineText(statedAll);
+    if (sline2) h += '<p class="secsrc">'+esc(sline2)+'</p>';
+  }
+  return h + '</section>';
+}
+
+/* Shipping plain lines under a hairline rule, no grey box, mirrored
+   from the working app: the retailer's one fixed delivery line
+   prints where one exists, with any product level stated facts
+   beside it. A total with delivery prints only where the recorded
+   terms make it exact and it differs from the listed price; a total
+   equal to the price already stated is duplication and leaves. One
+   quiet source line. */
+function shippingLinesHtml(p){
+  var note = p.ship || "";
+  var line = cleanRenderedSpecText(retailerDeliveryLine(p.retailer) || cardDeliveryLine(note));
+  var facts = productDeliveryFacts(note, p.retailer);
+  var total = deliveryHighlight(note, p.price, p.retailer);
+  var terms = parseShippingTerms(note);
+  var shortfall = (terms.freeThresholdCents!=null && p.price<terms.freeThresholdCents) ? terms.freeThresholdCents-p.price : null;
+  var src = deliverySourceOf(p);
+  var h = '<div class="pv3-shipping">';
+  h += '<p>Shipping at '+esc(p.retailer)+': '+esc(line)+' </p>';
+  if (facts.length)
+    h += '<p>'+esc(p.retailer)+' terms: '+esc(facts.map(function(f){ return f.label+": "+f.value; }).join(" \u00b7 "))+' </p>';
+  if (total.allInCents!=null && total.allInCents!==p.price){
+    h += '<p>Total with delivery at '+esc(p.retailer)+': <span class="price">'+cad(total.allInCents)+'</span>'
+      + '<span class="dim"> \u00b7 one item order'+(total.kind==="fee" ? ", includes the "+cad(total.feeCents||0)+" delivery fee" : "")+' \u00b7 before tax</span></p>';
+  }
+  if (shortfall!=null)
+    h += '<p>'+cad(shortfall)+' short of free shipping at '+esc(p.retailer)+' (free shipping over '+cad(terms.freeThresholdCents)+', as stated).</p>';
+  if (src)
+    h += '<p class="pv3-shipsrc">Source: '+esc(src.charAt(0).toLowerCase()+src.slice(1))+(src.endsWith(".") ? "" : ".")+'</p>';
+  return h + '</div>';
+}
+
+/* The stale and failed check lines in the working app's v3 form:
+   a plain amber stale check line, the last recorded price label,
+   and the failed check note in its amber panel. */
+function detailHealthHtml(p){
+  var h = "";
+  var latest = (typeof latestCheckDate==="function") ? latestCheckDate() : null;
+  if (p.checked && latest){
+    var days = Math.round((Date.parse(latest+"T00:00:00Z")-Date.parse(p.checked+"T00:00:00Z"))/86400000);
+    if (days>14)
+      h += '<p class="pv3-stale-line">Stale check: last checked '+fmtDate(p.checked)+', more than 14 days before the latest catalogue check on '+fmtDate(latest)+'. The price may have changed.</p>';
+  }
+  if (p.isStale) h += '<p class="pv3-stale-label">Last recorded price, not current</p>';
+  if (p.checkFailed){
+    h += '<div class="pv3-health" role="status"><p>Last checked successfully on '+fmtDate(p.checked)+'; the latest check could not read the retailer\'s page.</p>';
+    if (p.isStale) h += '<p>Last recorded price, not current.</p>';
+    h += '</div>';
+  }
+  return h;
+}
+
+/* The fixed line lead on the product page, in the working app's
+   page form: the recorded rate large and red, the weight range
+   under it. The entry form line prints with the price figures. */
+function lineLeadPageHtml(p){
+  var range = lineRangeText(p);
+  var rate = lineRateOf(p);
+  if (!rate && !range) return "";
+  var h = '<div class="pv3-linelead">';
+  if (rate){
+    h += '<p class="pv3-rate">'+cad(rate.rate)+' <span class="perlb">per lb</span>'
+      + (!isPlateLine(p) ? ' <span class="calc">(calculated)</span>' : "") + '</p>';
+    if (rate.note) h += '<p class="pv3-ratenote">'+esc(rate.note)+', as recorded</p>';
+    if (range) h += '<p class="pv3-range">Weight range '+esc(range)+'</p>';
+  } else if (range){
+    h += '<p class="pv3-range-only">Weight range '+esc(range)+'</p>';
+  }
+  return h + '</div>';
+}
+
 function renderDetail(){
   var p = bySlug(state.detail); if (!p){ state.view="shop"; renderShop(); return; }
   if (state.histSlug !== p.slug){ state.histSlug = p.slug; state.histRange = "all"; state.histShowAll = false; }
+  if (state.buyBarSlug !== p.slug){ state.buyBarSlug = p.slug; state.buyOffscreen = false; }
   var detailSt = ensureDetailLoad(p);
   var detailBlockedLine = detailSt==="loading" ? DETAIL_LOADING_LINE : (detailSt==="failed" ? DETAIL_FAILED_LINE : null);
-  var v = verdictOf(p);
   var backLbl = state.detailFrom==="compare" ? "Back to Compare" : (state.detailFrom==="comparisons" ? "Back to Comparisons" : (state.detailFrom==="drops" ? "Back to Drops" : "Back to Shop"));
   var entry = entryWeightLabel(p);
-  var vline = variantCardLine(p);
   var setLead = plateSetLead(p);
   var unitLine = p.pub==="flooring" ? flooringUnitLine(p) : null;
   var pricedLabel = pricedVariantLabel(p);
-  var h = '<button type="button" class="backlink" data-backpill="1">\u2190 '+backLbl+'</button>';
-  h += '<div class="detail"><div class="photocell"><div class="photo">'+(p.photo ? '<a class="detail-photo-link" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer" aria-label="View '+esc(p.name)+' at '+esc(retailerDisplay(p.retailer))+'">'+photoImg(p)+'</a>' : '<span class="nophoto-label">No photo on file</span>')+'</div>'+photoCaptionHtml(p)+'</div><div>';
-  h += '<p class="retailer">'+esc(retailerDisplay(p.retailer))+' \u00b7 Canada \u00b7 '+esc(catName(p.pub))+'</p>';
-  h += '<h2 class="viewtitle">'+esc(p.name)+'</h2>';
-  h += answerSummaryHtml(p);
-  h += healthHtml(p);
-  if (isLineCard(p)) h += lineLeadHtml(p);
-  if (setLead) h += '<p class="linelead">'+setLead.totalWeightLb+' lb set</p>';
-  h += '<p class="shelf price headline-price" style="font-size:2.1rem">'+cad(p.price)+' <small>Shelf price, CAD</small></p>';
-  h += '<p style="margin:14px 0 0"><a class="btn primary block" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer">View at '+esc(retailerDisplay(p.retailer))+' \u2197</a></p>';
-  if (p.retailer==="Altas Strength") h += '<p class="taxnote" style="margin-top:8px">Altas Strength links are affiliate links through Awin and may earn this site a commission. A commission never changes a price, a verdict, or the order anything is shown in.</p>';
-  h += priceNoteHtml(p);
-  if (unitLine) h += '<p class="unitline">'+esc(unitLine)+'</p>';
-  else if (pricedLabel) h += '<p class="unitline">'+esc(priceForText(pricedLabel))+'</p>';
-  if (setLead) h += '<p class="unitline">About <span class="price">'+cad(setLead.perLbCents)+'</span> per lb (calculated)</p>';
-  /* Shopper effort fixes (Dec 11, 2026), mirrored from the working
-     app: when the lowest variant form differs from the headline
-     price, the headline block names that form and price; a same
-     name record at another store is named near the headline with
-     its store, price, stock, checked date and link. */
+  var isTrainerCat = p.pub==="trainers" || p.pub==="leg_machines";
+  var effVerdict = (!isTrainerCat && p.verdict==="wait" && p.checkCount<2) ? "none" : p.verdict;
+  var v = (effVerdict==="buy_now" || effVerdict==="wait" || effVerdict==="never") ? verdictOf(p) : null;
+  var stockText = cleanRenderedSpecText(p.stock || "").trim();
+  var stockLine = (p.checkFailed ? "As last recorded: " : "") + (stockText || "Stock not stated") + " \u00b7 Price checked " + fmtDate(p.checked);
+  var inTray = state.tray.indexOf(p.slug)>=0;
+
+  var h = '<div class="product-v3"><article>';
+  /* Back link and eyebrow on one line. */
+  h += '<div class="pv3-toprow"><button type="button" class="pv3-back" data-backpill="1" aria-label="'+esc(backLbl)+'"><span aria-hidden="true">\u2039&nbsp;</span>'+esc(backLbl.replace(/^Back to /,""))+'</button>'
+    + '<p class="pv3-eyebrow">'+esc(p.retailer)+' \u00b7 '+esc(catName(p.pub))+'</p></div>';
+  h += '<div class="pv3-namerow"><h2 class="pv3-name">'+esc(displayNameText(p.name))+'</h2>'
+    + (v ? '<span class="pv3-chipwrap"><span class="vchip '+v.cls+'">'+v.label+'</span></span>' : "")
+    + '</div>';
+  /* Photo directly under the name, full width, product whole. The
+     photo is also a way out to the retailer, the same destination
+     as the buy button, with no chip printed over it. */
+  h += '<div class="pv3-photo">';
+  if (p.photo){
+    h += '<a class="pv3-photo-link" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer" aria-label="View '+esc(p.name)+' at '+esc(p.retailer)+'">'
+      + '<span class="pv3-photo-frame" id="pv3-photo-frame" data-photo="'+esc(p.photo)+'">'
+      + '<img src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" loading="eager" decoding="async" />'
+      + '</span></a>' + photoCaptionHtml(p);
+  } else {
+    h += '<div class="pv3-nophoto">No photo on file</div>' + photoCaptionHtml(p);
+  }
+  h += '</div>';
+  if (isLineCard(p)) h += lineLeadPageHtml(p);
+  if (setLead) h += '<p class="pv3-setlead">'+setLead.totalWeightLb+' lb set</p>';
+  /* Price block: price red, plain words beside it, the regular
+     price grey and factual. No Save claim renders against the
+     regular price; a saving claim belongs only to a proven was
+     price from a recorded earlier selling price at this store,
+     which the price history below carries. */
+  h += '<div class="pv3-pricerow"><p class="pv3-price">'+cad(p.price)+'</p>'
+    + '<p class="pv3-pricelabel">'+(p.isStale ? "Last recorded price, listed before tax" : "Listed price before tax")+'</p></div>';
+  if (p.regular){
+    h += '<p class="pv3-regline">Regular price '+cad(p.regular)
+      + (p.regular>p.price ? ' \u00b7 '+cad(p.regular-p.price)+' below it' : "") + '</p>';
+  }
+  h += '<p class="pv3-stockline">'+esc(stockLine)+'</p>';
+  h += detailHealthHtml(p);
+  var anomaly = PRICE_NOTES[p.slug];
+  if (anomaly) h += '<p class="pv3-note">'+esc(anomaly)+'</p>';
+  if (unitLine) h += '<p class="pv3-note">'+esc(unitLine)+'</p>';
+  if (pricedLabel) h += '<p class="pv3-note">'+esc(priceForText(pricedLabel))+'</p>';
   if (p.variants && p.variants.length){
     var lowestVar = p.variants.slice().sort(function(a,b){ return a.price-b.price; })[0];
     if (lowestVar && lowestVar.price!==p.price)
-      h += '<p class="unitline">Lowest form: '+esc(cleanVariantLabel(lowestVar.label) || lowestVar.label)+' \u00b7 <span class="price">'+cad(lowestVar.price)+'</span></p>';
+      h += '<p class="pv3-note">Lowest form: '+esc(cleanVariantLabel(lowestVar.label) || lowestVar.label)+' \u00b7 <span class="price">'+cad(lowestVar.price)+'</span></p>';
   }
   var otherStores = PRODUCTS.filter(function(q){
     return q.slug!==p.slug && q.retailer!==p.retailer &&
       String(q.name).trim().toLowerCase()===String(p.name).trim().toLowerCase();
   });
-  if (otherStores.length){
-    h += '<div class="other-store">';
-    otherStores.forEach(function(q){
-      h += '<p>Also tracked at <button type="button" class="name-link" data-open="'+esc(q.slug)+'" aria-label="View '+esc(q.name)+' at '+esc(retailerDisplay(q.retailer))+'"><b><u>'+esc(retailerDisplay(q.retailer))+'</u></b></button>: <span class="price"><b>'+cad(q.price)+'</b></span> \u00b7 '+esc(q.stock||"Stock not stated")+' \u00b7 checked '+fmtDate(q.checked)+'</p>';
-    });
-    h += '</div>';
-  }
-  h += deliveryHighlightHtml(p);
-  /* Shorter pages (Dec 11, 2026): the buy action sits directly under the price,
-     above the delivery lines and the alert callout, so photo, price and buy share the first
-     phone screen. */
-  /* Shopper effort fixes (Dec 11, 2026): one alert ask open per
-     product page, the folded form below; the callout is gone. */
-  if (!pricedLabel && !isLineCard(p) && entry && pricedVariantExclusion(p)==="weight_plate") h += '<p class="entryline">'+esc(priceForText(entry))+'</p>';
-  var basisLineD = plateBasisLine(p);
-  if (basisLineD) h += '<p class="entryline">'+basisLineD+'</p>';
-  if (p.regular && p.regular>p.price) h += '<p class="regline">'+cad(p.regular-p.price)+' below its regular price of '+cad(p.regular)+'</p>';
-  if (vline) h += '<p class="entryline">'+esc(vline)+'</p>';
-  if (v) h += '<p style="margin:10px 0"><span class="vchip '+v.cls+'">'+v.label+'</span></p>';
-  h += '<table class="data"><tbody>';
-  if (groupOf(p)) h += '<tr><th>'+(p.pub==="trainers"||p.pub==="leg_machines"?"Machine type":p.pub==="racks"?"Kind":p.pub==="cardio"?"Machine type":"Group")+'</th><td>'+esc(groupOf(p))+'</td></tr>';
-  h += '<tr><th>Stock</th><td>'+esc(p.stock||"Stock not stated")+'</td></tr>';
-  h += '<tr><th>Last checked</th><td>'+fmtDate(p.checked)+(confirmedDate(p)?' \u00b7 <span class="pconfirmed">Price confirmed '+fmtDate(confirmedDate(p))+'</span>':'')+'</td></tr>';
-  h += '</tbody></table>';
-  h += '<p>The retailer\'s price at checkout is the price you pay.</p>';
-  var isTrainerCatV = p.pub==="trainers" || p.pub==="leg_machines";
-  var effVerdict = (!isTrainerCatV && p.verdict==="wait" && p.checkCount<2) ? "none" : p.verdict;
+  otherStores.forEach(function(q){
+    h += '<p class="pv3-note">Also tracked at <button type="button" class="name-link" data-open="'+esc(q.slug)+'" aria-label="View '+esc(q.name)+' at '+esc(retailerDisplay(q.retailer))+'"><b><u>'+esc(retailerDisplay(q.retailer))+'</u></b></button>: <span class="price">'+cad(q.price)+'</span> \u00b7 '+esc(q.stock||"Stock not stated")+' \u00b7 checked '+fmtDate(q.checked)+'</p>';
+  });
+  if (setLead) h += '<p class="pv3-note">About <span class="price">'+cad(setLead.perLbCents)+'</span> per lb (calculated)</p>';
+  if (!pricedLabel && isLineCard(p) && entry)
+    h += '<p class="pv3-note">From '+cad(p.price)+' for the '+esc(entry)+'</p>';
+  else if (!pricedLabel && !isLineCard(p) && entry && pricedVariantExclusion(p)==="weight_plate")
+    h += '<p class="pv3-note">'+esc(priceForText(entry))+'</p>';
+  var basisLine = plateBasisLine(p);
+  if (basisLine) h += '<p class="pv3-note">'+esc(basisLine)+'</p>';
+  /* Buy: the only filled button on the first screen. */
+  h += '<div class="pv3-buywrap"><a id="pv3-buy" class="pv3-buy" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer" aria-label="View at '+esc(p.retailer)+'">View at '+esc(p.retailer)+'</a>';
+  if (p.retailer==="Altas Strength")
+    h += '<p class="pv3-altas">Altas Strength links are affiliate links through Awin and may earn this site a commission. A commission never changes a price, a verdict, or the order anything is shown in.</p>';
+  h += '</div>';
+  /* Compare and alert: outline buttons under the buy button, the
+     alert wider than Compare. The alert form stays folded behind
+     the alert action, one alert ask on the page. */
+  h += '<div class="pv3-actions">'
+    + '<button type="button" class="pv3-compare" data-tray="'+esc(p.slug)+'" aria-pressed="'+inTray+'" aria-label="'+(inTray ? "Remove "+esc(p.name)+" from compare" : "Compare "+esc(p.name))+'">'+(inTray ? "In compare \u2713" : "Compare")+'</button>'
+    + '<button type="button" class="pv3-alertbtn" data-alertscroll="1" aria-label="Set a price alert for '+esc(p.name)+'">Set a price alert</button>'
+    + '</div>';
+  /* Answer sentence whole, exact fixed forms, below the actions
+     and still in the page for search. */
+  h += answerSummaryHtml(p);
+  h += shippingLinesHtml(p);
   if (detailBlockedLine) h += '<p class="dim" style="margin-top:14px">'+esc(detailBlockedLine)+'</p>';
   else if (effVerdict==="buy_now" || effVerdict==="wait" || effVerdict==="never")
-    h += '<h3 style="margin-top:22px">Verdict</h3><p>'+esc(verdictBlockText(p))+'</p>';
-  else h += '<p class="dim" style="margin-top:14px">'+esc(verdictBlockText(p))+'</p>';
-  var inTray = state.tray.indexOf(p.slug)>=0;
-  h += '<p style="margin-top:14px"><button type="button" class="btn" data-tray="'+esc(p.slug)+'" aria-pressed="'+inTray+'">'+(inTray?"In compare tray \u2713":"Compare")+'</button></p>';
-  h += '</div></div>';
-  h += waysSoldHtml(p);
+    h += '<div class="pv3-verdict"><h3>Verdict</h3><p>'+esc(verdictBlockText(p))+'</p></div>';
+  else h += '<p class="pv3-noverdict">'+esc(verdictBlockText(p))+'</p>';
+  h += '</article>';
+  if (detailBlockedLine) h += '<section aria-label="Core facts and specifications"><p>'+esc(detailBlockedLine)+'</p></section>';
+  else h += productFactsHtml(p);
   h += flooringRows(p);
-  if (detailBlockedLine){
-    h += '<p>'+esc(detailBlockedLine)+'</p>';
-  } else if (p.features && p.features.length){
-    var groups = {}, order = [];
-    p.features.forEach(function(f){ if (f.feature_key==="delivery") return; if (!groups[f.group_name]){ groups[f.group_name]=[]; order.push(f.group_name); } groups[f.group_name].push(f); });
-    var gnames = {core:"Core facts", category:"Feature checklist", spec:"Specifications", quality:"Quality parts", upgrades:"Upgrades"};
-    var nsLabels = [];
-    var allStatedRows = [];
-    order.forEach(function(g){
-      var statedRows = groups[g].filter(function(f){
-        if (isCollapsedNotStated(f)) return false;
-        if (f.kind==="checklist" && (f.status==="included" || f.status==="not_included")) return true;
-        var v = specValueText(f), n = specNoteText(f);
-        if (v && (/^not stated\b/i.test(v) || v.trim().toLowerCase()===String(f.label||"").trim().toLowerCase())) v = "";
-        return !!(v || n);
-      });
-      groups[g].forEach(function(f){ if (statedRows.indexOf(f)<0 && nsLabels.indexOf(f.label)<0) nsLabels.push(f.label); });
-      if (!statedRows.length) return;
-      /* One short stated row renders as a plain fact line, with no
-         heading block of its own. */
-      var tinyGroup = statedRows.length===1 && String(statedRows[0].label||"").length + String(specValueText(statedRows[0])||"").length < 24;
-      if (tinyGroup){
-        var tf = statedRows[0];
-        var ttext = tf.kind==="checklist"
-          ? (tf.status==="included" ? "Included" : tf.status==="not_included" ? "Not included" : (tf.value||""))
-          : (specValueText(tf) || specNoteText(tf) || "");
-        if (/warranty|returns?|shipping|delivery|price match/i.test(tf.label||"")) ttext = ttext + " at " + p.retailer;
-        h += '<p style="margin-top:14px"><b>'+esc(tf.label)+':</b> '+esc(breakLongTokens(ttext))+'</p>';
-        statedRows.forEach(function(f){ allStatedRows.push(f); });
-        return;
-      }
-      h += '<h3 style="margin-top:22px">'+esc(gnames[g]||g)+'</h3>';
-      /* Shorter pages (Dec 11, 2026): Specifications and the Feature
-         checklist show their first three stated rows open and fold the
-         rest behind one tap. Every row stays in the page. Other groups
-         stay open in full. */
-      var foldGroup = (g==="spec" || g==="category") && statedRows.length > 3;
-      var openRows = foldGroup ? statedRows.slice(0,3) : statedRows;
-      h += '<ul class="featlist">';
-      openRows.forEach(function(f){ h += featLi(f, p); });
-      h += '</ul>';
-      if (foldGroup){
-        h += '<details class="fold" data-fold="'+(g==="spec" ? "specs" : "features")+'"><summary>'
-          + (g==="spec" ? "See all specifications ("+statedRows.length+")" : "See all features ("+statedRows.length+")")
-          + '</summary><ul class="featlist">';
-        statedRows.slice(3).forEach(function(f){ h += featLi(f, p); });
-        h += '</ul></details>';
-      }
-      statedRows.forEach(function(f){ allStatedRows.push(f); });
-    });
-    /* Shopper effort fixes (Dec 11, 2026): at most 2 open source
-       lines per product page; the feature groups share one. */
-    var sline = sectionSourceLineText(allStatedRows);
-    if (sline) h += '<p class="secsrc">'+esc(sline)+'</p>';
-    if (nsLabels.length) h += '<section aria-label="Not stated">'+notStatedSummaryHtml(nsLabels)+'</section>';
-  }
-  if (detailBlockedLine) h += '<p>'+esc(detailBlockedLine)+'</p>';
+  h += waysSoldHtml(p);
+  if (detailBlockedLine) h += '<section class="panel hist" aria-label="Price history"><h3>Price history</h3><p>'+esc(detailBlockedLine)+'</p></section>';
   else h += priceHistoryHtml(p);
-  /* Shorter pages (Dec 11, 2026): the alert ask stays visible as one
-     line on every product page and the tall form opens on tap. */
-  h += '<section id="product-alert-signup" class="panel alert-callout" style="margin-top:22px" aria-label="Email signup"><details class="fold alert-fold" data-fold="alert"><summary>Set a price alert by email</summary><h3 style="margin-top:14px">Email signup</h3>' + alertFormHtml(p) + '</details></section>';
+  h += '<section id="product-alert-signup" aria-label="Email signup"><details class="fold alert-fold" data-fold="alert"><summary>Price alert form</summary>' + alertFormHtml(p) + '</details></section>';
   h += relatedProductsHtml(p);
+  h += '</div>';
   app.innerHTML = h;
+  if (p.photo) applyPhotoCrop(p.photo);
+  /* Sticky bar gate: the header bar appears only after the buy
+     button scrolls off the top of the screen. A buy button still
+     below the fold on the first screen never triggers it, because
+     only a button above the viewport counts as scrolled off. */
+  var buyEl = document.getElementById("pv3-buy");
+  if (buyEl && "IntersectionObserver" in window){
+    if (state.buyObserver) state.buyObserver.disconnect();
+    state.buyObserver = new IntersectionObserver(function(entries){
+      var entry = entries[0];
+      if (!entry) return;
+      var off = !entry.isIntersecting && entry.boundingClientRect.top<0;
+      if (off!==state.buyOffscreen){ state.buyOffscreen = off; renderProdbar(); }
+    }, { threshold:0 });
+    state.buyObserver.observe(buyEl);
+  }
   if (state.alertFocus){ state.alertFocus = false; setTimeout(function(){ var el = document.getElementById("product-alert-signup"); if (el){ var fd = el.querySelector("details"); if (fd) fd.open = true; el.scrollIntoView({block:"start"}); } }, 120); }
   var ri = document.getElementById("roomIn");
   if (ri){ roomCalc(p); ri.addEventListener("input", function(){ state.roomSqft = ri.value; roomCalc(p); }); }
@@ -4270,7 +5006,7 @@ function moneyStockGroups(products){
         var drop = dropBelowRegularText(p.price, p.regular);
         return '<span class="cmp-shelf">'+cad(p.regular)+'</span><span class="cmp-drop'+(drop.indexOf("No drop")===0?" dim":"")+'">'+esc(drop)+'</span>';
       } },
-    { label:"Delivery", signature:function(p){ return compareDeliveryText(p); }, missing:function(p){ return compareDeliveryText(p)==="Delivery not recorded yet"; }, render:function(p){ return '<span class="cmp-txt">'+esc(compareDeliveryText(p))+'</span>'; } }
+    { label:"Delivery", signature:function(p){ return compareDeliveryText(p); }, missing:function(p){ return compareDeliveryText(p).indexOf("not recorded yet")>=0; }, render:function(p){ return '<span class="cmp-txt">'+esc(compareDeliveryText(p))+'</span>'; } }
   ];
   /* Total with delivery (Compare price spine, Nov 19, 2026): the
      row prints only when at least one shown product's terms make it
@@ -4451,28 +5187,29 @@ function cmpTableHtml(products, groups, ariaLabel, removable, tableId, headerExt
   return h;
 }
 
-function specCellHtml(f, baseline){
+function specCellHtml(f, baseline, retailer){
   if (!f || f.status==="not_stated") return cmpNotStated();
   var value = imperializeSpecText(f.value||"", f.feature_key);
-  var h = '<p class="cmp-txt">'+esc(value||COMPARE_NOT_STATED)+'</p>';
-  if (f.detail && f.detail!==COMPARE_NOT_STATED) h += '<p class="cmp-det">'+esc(imperializeSpecText(f.detail, f.feature_key))+'</p>';
+  var h = '<p class="cmp-txt">'+esc(nameTermLine(value, retailer)||COMPARE_NOT_STATED)+'</p>';
+  if (f.detail && f.detail!==COMPARE_NOT_STATED) h += '<p class="cmp-det">'+esc(nameTermLine(imperializeSpecText(f.detail, f.feature_key), retailer))+'</p>';
   if (f.source && f.source!==baseline) h += '<p class="src">Source: '+esc(f.source)+'</p>';
   return h;
 }
-function featureCellHtml(f, baseline){
+function featureCellHtml(f, baseline, retailer){
   if (!f) return cmpNotStated();
   var chip = f.status==="included" ? '<span class="fchip f-in">Included</span>' : f.status==="not_included" ? '<span class="fchip f-out">Not included</span>' : '<span class="fchip f-ns">Not stated</span>';
   var h = chip;
-  if (f.detail && f.status!=="not_stated") h += '<p class="cmp-det">'+esc(imperializeSpecText(f.detail, f.feature_key))+'</p>';
+  if (f.detail && f.status!=="not_stated" && imperializeSpecText(f.detail, f.feature_key)) h += '<p class="cmp-det">'+esc(nameTermLine(imperializeSpecText(f.detail, f.feature_key), retailer))+'</p>';
   if (f.source && f.source!==baseline) h += '<p class="src">Source: '+esc(f.source)+'</p>';
   return h;
 }
 
 function featOf(p, key){ return (p.features||[]).filter(function(x){ return x.feature_key===key; })[0] || null; }
-function warrantyBadge(rank){
-  if (rank==null) return '<span class="wbadge dim">Not ranked: warranty not stated</span>';
-  if (rank===1) return '<span class="wbadge best">Best warranty \u00b7 Rank 1 of 4</span>';
-  return '<span class="wbadge">Warranty rank '+rank+' of 4</span>';
+function warrantyBadge(rank, retailer){
+  var at = retailer ? ' at '+esc(retailer) : '';
+  if (rank==null) return '<span class="wbadge dim">Not ranked: warranty'+at+' not stated</span>';
+  if (rank===1) return '<span class="wbadge best">Best warranty'+at+' \u00b7 Rank 1 of 4</span>';
+  return '<span class="wbadge">Warranty'+at+' \u00b7 Rank '+rank+' of 4</span>';
 }
 function trainerCellFor(p, key){
   var f = featOf(p, key);
@@ -4490,22 +5227,22 @@ function trainerSpecCell(p, rowDef, baseline){
   if (f.status==="not_stated"){
     h = '<p class="cmp-ns" style="font-weight:600">'+esc(COMPARE_NOT_STATED)+'</p>';
   } else {
-    h = '<p class="cmp-txt">'+esc(imperializeSpecText(f.value||"", f.feature_key) || COMPARE_NOT_STATED);
+    h = '<p class="cmp-txt">'+esc(nameTermLine(imperializeSpecText(f.value||"", f.feature_key), p.retailer) || COMPARE_NOT_STATED);
     if (rowDef.feature_key==="attachment_upgrades" && f.status==="stated") h += ' <span class="wbadge best">Upgrade</span>';
     h += '</p>';
   }
   var tdet = f.status==="not_stated" ? notStatedNote(f.detail) : (f.detail && f.detail!==COMPARE_NOT_STATED ? imperializeSpecText(f.detail, f.feature_key) : null);
-  if (tdet) h += '<p class="cmp-det">'+esc(tdet)+'</p>';
+  if (tdet) h += '<p class="cmp-det">'+esc(nameTermLine(tdet, p.retailer))+'</p>';
   if (f.source && f.source!==baseline) h += '<p class="src">Source: '+esc(f.source)+'</p>';
   if (rowDef.feature_key==="dimensions" && p.footprint!=null) h += '<p class="cmp-det" style="font-weight:600;color:var(--text)">Footprint (calculated): '+p.footprint.toFixed(1)+' sq ft</p>';
-  if (rowDef.feature_key==="warranty") h += '<p style="margin-top:6px">'+warrantyBadge(p.warrantyRank)+'</p>';
+  if (rowDef.feature_key==="warranty") h += '<p style="margin-top:6px">'+warrantyBadge(p.warrantyRank, p.retailer)+'</p>';
   if (rowDef.feature_key==="effective_resistance" && p.slug==="ironax-all-in-one-trainer") h += '<p style="margin-top:6px"><span class="wbadge best">Most resistance per side</span></p>';
   return h;
 }
 function trainerFeatureCell(p, rowDef, baseline){
   var f = trainerCellFor(p, rowDef.feature_key);
   if (!f) return cmpNotStated();
-  return featureCellHtml(f, baseline);
+  return featureCellHtml(f, baseline, p.retailer);
 }
 
 function trainerCompareHtml(trayProducts){
@@ -4703,7 +5440,7 @@ function genericCompareHtml(initialProducts, removable, pool, trayMode){
     specRows.push({ key:"spec-"+key, label:specDefs[key].label,
       signature:function(p){ var f = featOf(p, key); return (f && f.status!=="not_stated") ? (f.status+"|"+stripAsStatedTails(f.value)) : "not-stated"; },
       missing:function(p){ var f = featOf(p, key); return !f || f.status==="not_stated"; },
-      render:function(p){ var f = featOf(p, key); return specCellHtml(f, specsBaseline); } });
+      render:function(p){ var f = featOf(p, key); return specCellHtml(f, specsBaseline, p.retailer); } });
   });
   var featDefs = {}, featOrder = [];
   products.forEach(function(p){
@@ -4717,7 +5454,7 @@ function genericCompareHtml(initialProducts, removable, pool, trayMode){
     return { key:"feature-"+key, label:featDefs[key].label,
       signature:function(p){ var f = featOf(p, key); return f ? f.status : "not-stated"; },
       missing:function(p){ var f = featOf(p, key); return !f || f.status==="not_stated"; },
-      render:function(p){ var f = featOf(p, key); return featureCellHtml(f, featuresBaseline); } };
+      render:function(p){ var f = featOf(p, key); return featureCellHtml(f, featuresBaseline, p.retailer); } };
   });
   var groups = moneyStockGroups(products).concat([
     { key:"specs", title:"Specs", rows:specRows, footLine: sectionSourceLineText(specFeaturesAll) },
@@ -5082,18 +5819,23 @@ function renderGuides(){
 }
 
 function renderHow(){
+  /* How this works v2 (Dec 13, 2026, approved by Troy): ledger
+     sections on hairlines, How we check, Prices and Commission and
+     rankings open, specs and corrections folded with their full
+     prior content inside, that disclosure stated once, method wording
+     exactly as approved. */
   app.innerHTML =
-  '<div class="panel"><h2>How this works</h2><p>This page sets out how this site gets its numbers: how prices are checked, how prices are stated, where the specifications come from, how verdicts and rankings are decided, and how corrections are handled.</p><p><b>Commission: only Altas Strength links may earn this site a commission; every other retailer link earns nothing, and commission never changes a price, a verdict, or the order anything is shown in.</b></p></div>'
-  + '<div class="panel"><h3>How we check</h3><p>This site keeps a fixed watch list of named products at Canadian retailers. Prices are read from the retailer\'s own product page and recorded with the date of the check.</p><p>Price record started November 2026</p><p>Prices are read on a dated rotation: a short pulse reads each product\'s headline price and stock state when its turn in the rotation comes, and records a dated check the day a price moves. The full record, features, specifications, delivery terms and variants in full, is checked every Thursday. Every price on the site carries the date it was last checked, and the price history labels each check as a pulse or a full check.</p><p>Stock is what the retailer\'s own page stated at our last check, and the check date is shown with it. Stock can change between checks. Where a retailer does not state stock, the record says Not stated.</p></div>'
-  + '<div class="panel"><h3>Prices</h3><p>Every price on this site is the retailer\'s listed price, read from the retailer\'s own product page and recorded with the date it was checked. Prices are before tax. Tax is added at checkout and differs by province, so no total on this site includes tax.</p><p>The price history, the lowest seen figures and every recorded drop are all at listed prices, so they read the same for every Canadian.</p><p>Where a total with delivery is shown, on a product page or in the compare view, it is the listed price plus the delivery the retailer states, before tax.</p><p>The retailer\'s price at checkout is the price you pay.</p></div>'
-  + '<div class="panel"><h3>Where the specs come from</h3><p>Every specification carries a small source label naming where it was read: the retailer page, the maker\'s support pages, its manual or specification sheet, its warranty document, or confirmed by the maker in writing.</p><p>Where two sources disagree, both wordings are printed and the disagreement is named. Where a maker does not publish a figure, the field reads Not stated.</p><p>Nothing is guessed, estimated from photos, or copied from another model.</p></div>'
-  + '<div class="panel"><h3>Verdicts and rankings</h3><p>A verdict compares a product\'s current price with its own recorded price history on this site and its stated regular price. Rankings run on recorded numbers only.</p><p>Verdicts, rankings and ordering are never for sale, and commission never changes them.</p></div>'
-  + '<div class="panel"><h3>Corrections</h3><p>When a price changes, the change is printed in words in the product\'s price history with its date.</p><p>When this site gets something wrong, the record is corrected and the correction is visible in the history rather than quietly overwritten.</p><p>On Nov 13, 2026 we removed a duplicated first check from nine products; each had been recorded twice at the same price on Nov 12, 2026. Their check counts now count that first check once.</p></div>'
-  + '<div class="panel"><h3>Commission disclosure</h3><p>Altas Strength links are affiliate links through Awin and may earn this site a commission. Links to every other retailer are plain links that earn nothing. A commission never changes a price, a verdict, or the order anything is shown in.</p></div>'
-  + '<div class="panel"><h3>What we do not track</h3><p>Some things cannot be kept as an honest dated record, so they are not tracked here: supplements and apparel, American stores, and Amazon among them.</p><p><button type="button" class="btn" data-nav="coverage">What we do not track, and why</button></p></div>'
-  + '<p>If a figure on this site ever looks wrong, it is checked against the retailer\'s page and the record is corrected in the open.</p>';
+  '<div class="how-page"><h2>How this works</h2>'
+  + '<p class="how-positioning">For people who want the real price before they build. We read Canadian home gym stores daily, date every price, and we never sell the ranking.</p>'
+  + '<div class="how-actions"><button type="button" class="btn primary" data-nav="drops">Shop the drops</button><button type="button" class="browse-shop" data-nav="shop">Browse Shop \u203a</button></div>'
+  + '<details class="how-section" open><summary>How we check</summary><div class="how-body"><p>Store feeds are read nightly. A changed feed price needs a second read of the store page to agree before it publishes; if the reads disagree, the previous price stays. The stalest records are re-read in rotation, and every store is rechecked on Thursdays. Stock is what the store page stated at the last check, shown with its date.</p></div></details>'
+  + '<details class="how-section" open><summary>Prices</summary><div class="how-body"><p>Every price is the retailer\u2019s listed price before tax. Tax is added at checkout and differs by province. A total with delivery is the listed price plus the delivery the store states, before tax. The retailer\u2019s price at checkout is the price you pay.</p></div></details>'
+  + '<details class="how-section" open><summary>Commission and rankings</summary><div class="how-body"><p>Only Altas Strength links may earn a commission, through Awin. Every other retailer link earns nothing. Commission never changes a price, a verdict, or the order anything is shown in.</p></div></details>'
+  + '<details class="how-section"><summary>Where specs come from</summary><div class="how-body"><p>Every specification carries a small source label naming where it was read: the retailer page, the maker\u2019s support pages, its manual or specification sheet, its warranty document, or confirmed by the maker in writing.</p><p>Where two sources disagree, both wordings are printed and the disagreement is named. Where a maker does not publish a figure, the field reads Not stated.</p><p>Nothing is guessed, estimated from photos, or copied from another model.</p></div></details>'
+  + '<details class="how-section"><summary>Corrections</summary><div class="how-body"><p>When a price changes, the change is printed in words in the product\u2019s price history with its date.</p><p>When this site gets something wrong, the record is corrected and the correction is visible in the history rather than quietly overwritten.</p><p>On Nov 13, 2026 we removed a duplicated first check from nine products; each had been recorded twice at the same price on Nov 12, 2026. Their check counts now count that first check once.</p></div></details>'
+  + '<button type="button" class="how-track" data-nav="coverage"><span>What we do not track, and why</span><span aria-hidden="true">\u203a</span></button>'
+  + '<p class="how-record">Price record started November 2026</p></div>';
 }
-
 function renderCoverage(){
   app.innerHTML =
   '<div class="panel"><div class="roofmark" aria-hidden="true"><svg width="44" height="21" viewBox="80 66 220 102"><polyline points="92,156 190,78 288,156" fill="none" stroke="#D80621" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/></svg></div><h2>What we do not track, and why</h2><p>This site keeps a dated record of shelf prices at Canadian retailers. Some things cannot be kept that way honestly, so they are not tracked. This page names them and says why.</p><p>We track prices at '+RETAILERS.length+' Canadian retailers: '+RETAILERS.slice(0,-1).join(", ")+", and "+RETAILERS[RETAILERS.length-1]+'. Every price is read on the retailer\'s own product page, and every record carries the date it was checked.</p></div>'
@@ -5150,15 +5892,15 @@ function renderTray(){
 function renderProdbar(){
   var bar = document.getElementById("prodbar");
   var p = state.view==="detail" ? bySlug(state.detail) : null;
-  if (!p){ bar.className = "prodbar hidden"; bar.innerHTML = ""; return; }
-  var inTray = state.tray.indexOf(p.slug)>=0;
-  bar.className = "prodbar" + (window.scrollY>8 ? " compact" : "");
-  bar.innerHTML = '<span class="pb-name">'+esc(p.name)+'</span>'
-    + '<span class="pb-shelf">'+cad(p.price)+'</span>'
-    + '<span class="pb-tax">Shelf price</span>'
-    + (p.pub==="flooring" && flooringUnitLine(p) ? '<span class="pb-unit">'+esc(flooringUnitLine(p))+'</span>' : '')
-    + '<button type="button" class="btn pb-compare" data-tray="'+esc(p.slug)+'" aria-pressed="'+inTray+'">'+(inTray?"In compare tray \u2713":"Compare")+'</button>'
-    + '<a class="btn primary pb-buy" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer">View at '+esc(retailerDisplay(p.retailer))+' \u2197</a>';
+  /* Product page v3 (Dec 13, 2026): the sticky bar appears only
+     after the buy button scrolls off, carrying name, price, store
+     and a buy button at least 48px tall. Never on the first screen. */
+  if (!p || !state.buyOffscreen){ bar.className = "prodbar sticky-product-bar hidden"; bar.innerHTML = ""; return; }
+  bar.className = "prodbar sticky-product-bar";
+  bar.innerHTML = '<span class="pb-main"><span class="pb-name">'+esc(displayNameText(p.name))+'</span> '
+    + '<span class="pb-line"><span class="pb-shelf">'+cad(p.price)+'</span> \u00b7 '+esc(retailerDisplay(p.retailer))
+    + (p.isStale ? ' \u00b7 Last recorded price, not current' : '') + '</span></span>'
+    + '<a class="pb-buy sticky-buy" href="'+esc(outboundUrl(p))+'" target="_blank" rel="noreferrer" aria-label="View at '+esc(p.retailer)+'">View at store</a>';
 }
 
 function backTarget(){
@@ -5171,6 +5913,8 @@ function doBack(){
 }
 
 function render(){
+  document.body.classList.toggle("detail-view", state.view==="detail");
+  if (state.view!=="detail"){ state.buyOffscreen = false; state.buyBarSlug = null; if (state.buyObserver){ state.buyObserver.disconnect(); state.buyObserver = null; } }
   renderProdbar();
   document.querySelectorAll("[data-nav]").forEach(function(b){
     var v = b.getAttribute("data-nav");
@@ -5266,10 +6010,12 @@ window.addEventListener("popstate", function(){ applyHashToState(); });
 window.addEventListener("hashchange", function(){ applyHashToState(); });
 
 document.addEventListener("click", function(e){
-  var t = e.target.closest("[data-brand],[data-nav],[data-open],[data-tray],[data-cat],[data-guide],[data-backpill],[data-retailer],[data-clearretailer],[data-clearsearch],[data-retailercat],[data-retailerback],[data-searchall],[data-subcat],[data-fchip],[data-fdelivery],[data-fstock],[data-fclear],[data-filters],[data-tfdelivery],[data-tfstock],[data-musthave],[data-cmpHow],[data-genHow],[data-cmpPageHow],[data-fullcmp],[data-cardalert],[data-alertscroll],[data-alertstock],[data-openalert],[data-sidebyside],[data-fit],[data-fitclear],[data-retrycatalogue],[data-histrange],[data-histall],[data-shoppage],[data-subcatmore],[data-dropsort],[data-cmpgroup],[data-guidecompare]");
+  var t = e.target.closest("[data-brand],[data-nav],[data-open],[data-tray],[data-cat],[data-guide],[data-backpill],[data-retailer],[data-clearretailer],[data-clearsearch],[data-retailercat],[data-retailerback],[data-searchall],[data-subcat],[data-fchip],[data-fdelivery],[data-fstock],[data-fclear],[data-filters],[data-tfdelivery],[data-tfstock],[data-musthave],[data-cmpHow],[data-genHow],[data-cmpPageHow],[data-fullcmp],[data-cardalert],[data-alertscroll],[data-alertstock],[data-openalert],[data-sidebyside],[data-fit],[data-fitclear],[data-retrycatalogue],[data-histrange],[data-histall],[data-shoppage],[data-subcatmore],[data-dropsort],[data-howcounted],[data-getalerts],[data-cmpgroup],[data-guidecompare]");
   if (!t) return;
   if (t.hasAttribute("data-subcatmore")){ state.subcatExpandedFor = t.getAttribute("data-subcatmore") || null; render(); }
   else if (t.hasAttribute("data-dropsort")){ state.dropSort = t.getAttribute("data-dropsort"); render(); }
+  else if (t.hasAttribute("data-howcounted")){ var dm = document.getElementById("drops-method"); if (dm){ dm.hidden = !dm.hidden; t.setAttribute("aria-expanded", String(!dm.hidden)); } }
+  else if (t.hasAttribute("data-getalerts")){ var da = document.getElementById("drops-alert-ask"); if (da){ da.scrollIntoView({block:"center"}); da.focus({preventScroll:true}); } }
   else if (t.hasAttribute("data-cmpgroup")){ var gk = t.getAttribute("data-cmpgroup"); state.cmpOpen[gk] = !state.cmpOpen[gk]; render(); }
   else if (t.hasAttribute("data-guidecompare")){ state.cmpExampleCat = t.getAttribute("data-guidecompare"); state.genPicks = null; state.cmpPicks = null; go("compare"); }
   else if (t.hasAttribute("data-shoppage")){ if (t.disabled) return; var pg = parseInt(t.getAttribute("data-shoppage"),10); if (pg>=1 && pg!==state.shopPage){ state.shopPage = pg; render(); window.scrollTo(0,0); } }
@@ -5456,10 +6202,6 @@ document.addEventListener("input", function(e){
 var toTop = document.getElementById("toTop");
 function updateToTop(){
   toTop.className = (window.scrollY>400 && state.view!=="compare") ? "show" : "";
-  var bar = document.getElementById("prodbar");
-  if (bar && bar.classList.contains("prodbar") && !bar.classList.contains("hidden")){
-    bar.classList.toggle("compact", window.scrollY>8);
-  }
 }
 window.addEventListener("scroll", updateToTop);
 toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });

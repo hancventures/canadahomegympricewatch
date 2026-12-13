@@ -343,7 +343,7 @@ function stockStatesIn(text) {
 
 /* Block-aware visible text. */
 const BLOCK_TAGS = new Set(["P","DIV","SECTION","ARTICLE","LI","UL","OL","TABLE","THEAD","TBODY","TR","TD","TH","H1","H2","H3","H4","H5","H6","DT","DD","DL","HEADER","FOOTER","FORM","BLOCKQUOTE","FIGURE","FIGCAPTION","ASIDE","NAV","MAIN","BUTTON","LABEL"]);
-const BLOCK_CLASSES = new Set(["src","secsrc","nsline","related-meta","cmp-txt","photocap","hd-label","hd-name","hd-prices","hd-rec","drop-lab","cmp-headprice","cmp-headlab","cmp-verdict","cmp-record","cmp-ret","cmp-name","cmp-shelf","cmp-drop","cmp-labnote","hd-chip","view-chip","fchip","vchip","pconfirmed","lowestline","regline","dallin","unitline","answer-summary","headline-price"]);
+const BLOCK_CLASSES = new Set(["src","secsrc","nsline","related-meta","cmp-txt","photocap","hd-label","hd-name","hd-prices","hd-rec","drop-lab","cmp-headprice","cmp-headlab","cmp-verdict","cmp-record","cmp-ret","cmp-name","cmp-shelf","cmp-drop","cmp-labnote","hd-chip","view-chip","fchip","vchip","pconfirmed","lowestline","regline","dallin","unitline","answer-summary","headline-price","pv3-price","pv3-pricerow","pv3-eyebrow","pv3-name","pv3-stockline","pv3-regline","pv3-shipping","pv3-shipsrc","pv3-note","pv3-facts","pv3-ledger","pv3-checkrow","pv3-actions","pv3-photo-frame","photocap"]);
 function isHiddenEl(el) {
   let n = el;
   while (n && n.nodeType === 1) {
@@ -437,7 +437,18 @@ const CLASS_DEFS = [
   ["guide_onward_missing", "Guide with no Shop or Compare onward action"],
   ["phone_overflow_guard", "Long token or inline wide element at phone width"],
   ["tap_target_phone", "Control minimum height under 44px at phone width"],
-  ["other_store_unnamed", "Same name other store record unnamed on product page"]
+  ["other_store_unnamed", "Same name other store record unnamed on product page"],
+  ["internal_note_rendered", "Internal recording note rendered to shoppers (Dec 13, 2026)"],
+  ["unproven_save_claim", "Save claim not proven by a recorded selling price (Dec 13, 2026)"],
+  ["filled_button_count", "More than one filled button on product first screen (Dec 13, 2026)"],
+  ["sticky_tap_floor", "Sticky buy tap target under 48px or sticky bar on first screen (Dec 13, 2026)"],
+  ["pink_red", "Lightened pink red in stylesheet or inline style, brand red is #D80621 (Dec 13, 2026)"],
+  ["drops_stock_present", "Drops row with no recorded stock beside retailer (Dec 13, 2026)"],
+  ["percent_precision", "Percent stated with decimal precision instead of about whole percent (Dec 13, 2026)"],
+  ["method_wording_current", "How this works method wording outdated or incomplete (Dec 13, 2026)"],
+  ["commission_statements", "Commission stated more than once on How this works (Dec 13, 2026)"],
+  ["hero_mainstream_pick", "Home hero pick not mainstream or label wrong (Dec 13, 2026)"],
+  ["red_pill_home", "Red pill chip on home hero (Dec 13, 2026)"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -563,7 +574,7 @@ function deliveredEqualChecks(pageId, app, surface) {
     const container = el.closest("article.card, .detail, td, li") || el.parentElement;
     let shelf = null;
     if (container) {
-      const priceEl = container.querySelector(".headline-price, .cp-tax.price, .linefrom, .cardprice");
+      const priceEl = container.querySelector(".headline-price, .pv3-price, .cp-tax.price, .linefrom, .cardprice");
       if (priceEl) shelf = moneyFirst(clean(priceEl.textContent));
     }
     const dline = container ? container.querySelector(".dline") : null;
@@ -653,7 +664,7 @@ function stitchedChecks(pageId, app, units) {
     }
     /* Repeated 4-word phrase inside one block. */
     if (!(el.classList && /unitline|linelead|linefrom/.test(el.className)) &&
-        !/^Stock changed from/i.test(text) && !/contradiction|copy states|also stated:|subscription includes an extended|\(when you add/i.test(text)) {
+        !/^Stock changed from/i.test(text) && !/^Price is for the /i.test(text) && !/contradiction|copy states|also stated:|subscription includes an extended|\(when you add/i.test(text)) {
       const clauses = text.split(/[.;:,]/).map(c => c.trim()).filter(Boolean);
       let repeated = null;
       for (const clause of clauses) {
@@ -678,7 +689,8 @@ function stitchedChecks(pageId, app, units) {
 
 function orphanChecks(pageId, app, units) {
   for (const { el, text } of units) {
-    if (el.closest("article.card, .facts, table.data, .related-products, .hist, .alert-form, .wch-list, .drop-row")) {
+    if (el.closest("article.card, .facts, table.data, .related-products, .hist, .alert-form, .wch-list, .drop-row") ||
+        el.classList.contains("pv3-price") || el.classList.contains("headline-price")) {
       /* Labelled by container context; empty-row shapes below still apply. */
     } else if (!el.closest("td, th, dt, dd") &&
         (/^\$[\d,]+(?:\.\d{2})?$/.test(text) || /^\d+(?:\.\d+)?\s*(lb|in|ft|%|kg|mm|cm)$/.test(text))) {
@@ -767,7 +779,12 @@ function termsChecks(pageId, app, units, surface, hostProduct) {
       const rec = slugEl && CTX.bySlug[slugEl.getAttribute("data-open")];
       if (rec) hint = clean(rec.name).split(/\s+/)[0];
     }
-    const named = termsNamed(text, hint);
+    let judgedText = text;
+    if (el.tagName === "DD") {
+      const dt = el.previousElementSibling;
+      if (dt && dt.tagName === "DT") judgedText = clean(dt.textContent) + ": " + text;
+    }
+    const named = termsNamed(judgedText, hint);
     bumpExtra("terms_unnamed", "seenByType", type);
     if (named.kind === "role") bumpExtra("terms_unnamed", "roleOnlyByType", type);
     if (named.kind === "unnamed") {
@@ -807,7 +824,7 @@ function wasStruckChecks(pageId, app, headlineCents) {
     const container = el.closest("article.card, .detail, .hero-drop, .drop-row, td") || el.parentElement;
     let current = headlineCents;
     if (current == null && container) {
-      const nowEl = container.querySelector(".hd-now, .headline-price, .cp-tax.price, .linefrom");
+      const nowEl = container.querySelector(".hd-now, .headline-price, .pv3-price, .cp-tax.price, .linefrom");
       if (nowEl) current = moneyFirst(clean(nowEl.textContent));
       if (current == null) {
         const monies = moneyAll(clean(renderedText(container)));
@@ -867,6 +884,27 @@ function effortChecks(pageId, app, surface, hostProduct) {
       addFault("phone_overflow_guard", pageId, "Inline width " + m[1] + "px over phone content width", { shape: "inline_wide" });
     }
   });
+  /* pink_red (Dec 13, 2026, Troy: red not pink). Brand red
+     #D80621; lightened reds (green and blue channels high) read
+     pink on navy and white. Judged once on the stylesheet plus
+     inline styles on this page. */
+  if (!CTX.effortCssFaulted.pink) {
+    CTX.effortCssFaulted.pink = true;
+    const isPink = (r, g, b) => (r > 200 && g >= 90 && b >= 90 && r - g > 40 && Math.abs(g - b) < 60) || (r > 230 && g >= 170 && b >= 170 && r - g >= 10 && Math.abs(g - b) < 30);
+    const seen = new Set();
+    const scan = (text, where) => {
+      for (const m of String(text).matchAll(/#([0-9a-fA-F]{6})\b/g)) {
+        const h = m[1]; const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+        if (isPink(r,g,b) && !seen.has(h.toUpperCase())) { seen.add(h.toUpperCase());
+          addFault("pink_red", where, "Pink red #" + h.toUpperCase() + " in " + where + ", brand red is #D80621", { shape: "pink_hex" }); }
+      }
+      for (const m of String(text).matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+        if (isPink(+m[1],+m[2],+m[3])) addFault("pink_red", where, "Pink red rgb(" + m[1] + "," + m[2] + "," + m[3] + ") in " + where, { shape: "pink_rgb" });
+      }
+    };
+    scan(CTX.cssText || "", "stylesheet");
+    app.querySelectorAll("[style]").forEach(el => scan(el.getAttribute("style") || "", pageId));
+  }
   /* Tap target stylesheet rule, judged once. */
   if (!CTX.effortCssFaulted.tap) {
     CTX.effortCssFaulted.tap = true;
@@ -937,9 +975,40 @@ function effortChecks(pageId, app, surface, hostProduct) {
       addFault("drops_effort", pageId, "Drops offers no dollar and percent order choice", { shape: "no_sort_choice" });
     }
     const firstRow = app.querySelector(".drop-row");
-    const alertEl = Array.from(app.querySelectorAll("p, div, section")).find(el => /price alert/i.test(clean(el.textContent)) && clean(el.textContent).length < 300);
-    if (firstRow && alertEl && (alertEl.compareDocumentPosition(firstRow) & 4)) {
-      addFault("drops_effort", pageId, "Alert ask renders before first drop row", { shape: "alert_before_rows" });
+    /* Dec 13, 2026 Drops v2: alert action sits at top with sort. */
+    const alertEl = Array.from(app.querySelectorAll("a, button, p, div, section")).find(el => /get alerts|price alert/i.test(clean(el.textContent)) && clean(el.textContent).length < 300);
+    if (firstRow && (!alertEl || (firstRow.compareDocumentPosition(alertEl) & 4))) {
+      addFault("drops_effort", pageId, "Alert action missing or below first drop row", { shape: "alert_not_top" });
+    }
+    /* Drops v2 classes Dec 13, 2026. */
+    const rows = Array.from(app.querySelectorAll(".drop-row"));
+    for (const row of rows) {
+      const t = clean(row.textContent);
+      if (!/in stock|out of stock|pre.?order|stock not stated|low stock|sold out|backorder|back order/i.test(t)) {
+        addFault("drops_stock_present", pageId, "Drop row no stock: " + t.slice(0, 180), { shape: "no_stock" });
+      }
+    }
+    for (const m of openClean.matchAll(/\d+\.\d+\s*%/g)) {
+      addFault("percent_precision", pageId, "Decimal percent on Drops: " + m[0], { shape: "decimal_percent" });
+    }
+    if (/\bshelf\b/i.test(openClean)) {
+      addFault("percent_precision", pageId, "Shelf jargon on Drops", { shape: "shelf_word" });
+    }
+  }
+  if (surface === "how") {
+    const full = clean(app.textContent);
+    if (/\bpulse\b/i.test(full)) {
+      addFault("method_wording_current", pageId, "Pulse wording on How this works", { shape: "pulse_wording" });
+    }
+    for (const [re, label] of [[/second read/i, "second read"], [/disagree/i, "disagreement rule"], [/Thursday/i, "Thursday recheck"], [/nightly/i, "nightly feed"]]) {
+      if (!re.test(full)) addFault("method_wording_current", pageId, "Method missing " + label, { shape: "missing_" + label.replace(/ /g, "_") });
+    }
+    const earn = (full.match(/earn(s)? (a )?commission/gi) || []).length;
+    const never = (full.match(/commission never/gi) || []).length;
+    if (earn > 1 || never > 1) {
+      addFault("commission_statements", pageId,
+        "Commission earn statements " + earn + ", never statements " + never,
+        { shape: "repeated", n: Math.max(0, earn - 1) + Math.max(0, never - 1) });
     }
   }
   if (surface === "guide") {
@@ -974,6 +1043,34 @@ function effortChecks(pageId, app, surface, hostProduct) {
     const verdictH = Array.from(app.querySelectorAll("h3")).find(h => clean(h.textContent) === "Verdict");
     if (verdictH && /No verdict yet/.test(openClean)) {
       addFault("empty_verdict_block", pageId, "Verdict heading renders with no verdict", { shape: "no_verdict_heading" });
+    }
+    /* V3 classes Dec 13, 2026. */
+    const fullText = clean(app.textContent);
+    const noteHits = fullText.match(/wording note|recorded as read|both ways|never resolved|internal note|recording note|our note:/gi) || [];
+    if (noteHits.length) addFault("internal_note_rendered", pageId,
+      noteHits.length + " internal note phrase(s) rendered: " + noteHits.slice(0, 3).join(", "),
+      { shape: "internal_note", n: noteHits.length });
+    const checkPrices = (p.checks || []).map(c => c.price_cents).filter(v => typeof v === "number");
+    const provenWas = checkPrices.length ? Math.max(...checkPrices) : null;
+    const provenSave = provenWas != null && typeof p.price === "number" ? Math.max(0, provenWas - p.price) : 0;
+    for (const m of openClean.matchAll(/\bSave\s+\$\s*([\d,]+(?:\.\d{2})?)/gi)) {
+      const claim = Math.round(parseFloat(m[1].replace(/,/g, "")) * 100);
+      if (claim > provenSave + 100) addFault("unproven_save_claim", pageId,
+        "Save claim " + m[0] + " exceeds proven recorded saving " + provenSave + " cents",
+        { shape: "save_claim" });
+    }
+    const filled = Array.from(app.querySelectorAll("a.btn.primary, button.btn.primary, a.btn.navy, button.btn.navy, a.pv3-buy"))
+      .filter(el => !inClosedFold(el) && !el.closest("header, footer, [class*=sticky], [class*=hd-bar]"));
+    if (filled.length > 1) addFault("filled_button_count", pageId,
+      filled.length + " filled buttons open: " + filled.map(el => clean(el.textContent)).join(" | "),
+      { shape: "filled_count" });
+    if (!CTX.effortCssFaulted.sticky) {
+      CTX.effortCssFaulted.sticky = true;
+      const css = CTX.cssText || "";
+      const stickyOk = /[^{}]*sticky[^{}]*\{[^}]*(?:min-height|height)\s*:\s*(?:4[8-9]|[5-9]\d|\d{3,})px/i.test(css) ||
+        /[^{}]*sticky[^{}]*btn[^{}]*\{[^}]*(?:min-height|height)\s*:\s*(?:4[8-9]|[5-9]\d|\d{3,})px/i.test(css);
+      if (!stickyOk) addFault("sticky_tap_floor", "stylesheet",
+        "No sticky buy rule at 48px or taller found in stylesheet", { shape: "sticky_floor" });
     }
     /* Other store named. */
     const sameName = CTX.products.filter(q => q.slug !== p.slug && clean(q.name).toLowerCase() === clean(p.name).toLowerCase());
@@ -1029,10 +1126,10 @@ function audienceTokens(name) {
 function productPageChecks(pageId, app, p) {
   const answerEl = app.querySelector(".answer-summary");
   const answer = answerEl ? clean(renderedText(answerEl)) : "";
-  const headlineEl = app.querySelector(".headline-price");
+  const headlineEl = app.querySelector(".headline-price, .pv3-price");
   const headline = headlineEl ? moneyFirst(clean(headlineEl.textContent)) : null;
   if (headline != null) CTX.headlineBySlug[p.slug] = headline;
-  const retailerLine = clean(app.querySelector(".retailer") ? app.querySelector(".retailer").textContent : "");
+  const retailerEl = app.querySelector(".retailer, .pv3-eyebrow"); const retailerLine = clean(retailerEl ? retailerEl.textContent : "");
   /* Summary table rows. */
   const summary = {};
   const firstTable = app.querySelector(".detail table.data");
@@ -1097,7 +1194,7 @@ function productPageChecks(pageId, app, p) {
         { shape: "regular_saving_in_regline_and_verdict" });
     }
   }
-  const alertCallout = app.querySelector(".alert-callout");
+  const alertCallout = app.querySelector(".alert-callout, .pv3-alertbtn");
   const alertSection = Array.from(app.querySelectorAll("h3")).find(h => clean(h.textContent) === "Get a price alert");
   const alertButton = Array.from(app.querySelectorAll("button")).find(b => clean(b.textContent) === "Set up this alert");
   if (alertCallout && alertSection && alertButton) {
@@ -1189,8 +1286,8 @@ function productPageChecks(pageId, app, p) {
   }
 
   /* 14 missing photo (product page) */
-  const photocell = app.querySelector(".photocell");
-  const photoImg = photocell ? photocell.querySelector("img") : app.querySelector(".detail img");
+  const photocell = app.querySelector(".photocell, .pv3-photo-frame");
+  const photoImg = photocell ? photocell.querySelector("img") : app.querySelector(".detail img, .pv3-photo img, img.pv3-photo");
   if (!photoImg || !(photoImg.getAttribute("src") || "") || app.querySelector(".nophoto, .nophoto-label")) {
     addFault("photo_missing_or_crop_risk", pageId,
       "Product page with no rendered photo" + (photocell ? ": " + snippet(clean(renderedText(photocell)), 120) : " (no photocell)"),
@@ -1410,7 +1507,7 @@ function productPageChecks(pageId, app, p) {
     }
   }
   const alertSummaries = Array.from(app.querySelectorAll("summary"))
-    .filter(el => clean(el.textContent) === "Set a price alert by email");
+    .filter(el => ["Set a price alert by email", "Price alert form"].includes(clean(el.textContent)));
   const alertForm = app.querySelector("form.alert-form");
   const alertFold = alertForm ? alertForm.closest('details.fold[data-fold="alert"]') : null;
   if (alertSummaries.length !== 1 || !alertForm || !alertFold || alertFold.hasAttribute("open")) {
@@ -1419,22 +1516,24 @@ function productPageChecks(pageId, app, p) {
       ", form " + (alertForm ? (alertFold ? "folded" : "open") : "absent"),
       { shape: "alert" });
   }
-  const photoEl = app.querySelector(".detail .photo");
-  const buyEl = Array.from(app.querySelectorAll("a.btn")).find(a => /^View at /.test(clean(a.textContent)));
+  const photoEl = app.querySelector(".detail .photo, .pv3-photo-frame, .pv3-photo");
+  const buyEl = Array.from(app.querySelectorAll("a.btn, a.pv3-buy")).find(a => /^View at /.test(clean(a.textContent)) && !a.closest("[class*=sticky]") && !isHiddenEl(a));
   const follows = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & 4));
-  const orderOk = follows(photoEl, answerEl) && follows(answerEl, headlineEl) &&
-    follows(headlineEl, buyEl) && follows(buyEl, alertCallout);
+  const orderOk = follows(photoEl, headlineEl) && follows(headlineEl, buyEl) &&
+    follows(buyEl, alertCallout) && follows(alertCallout, answerEl);
   if (!orderOk || inFold(photoEl) || inFold(answerEl) || inFold(headlineEl) || inFold(buyEl)) {
     addFault("first_screen_order", pageId,
-      "First screen order photo, answer, price, buy, alert callout " +
+      "First screen order photo, price, buy, alert callout, answer below actions " +
       (orderOk ? "holds" : "broken") + "; folded: photo " + inFold(photoEl) +
       ", answer " + inFold(answerEl) + ", price " + inFold(headlineEl) + ", buy " + inFold(buyEl),
       { shape: "order" });
   }
-  if (!CTX.mobilePhotoCap && !CTX.mobilePhotoCapFaulted) {
+  /* V3 form Dec 13, 2026: photo full width, no height cap. A cap
+     rule at or under 220px is now the fault. */
+  if (CTX.mobilePhotoCap && !CTX.mobilePhotoCapFaulted) {
     CTX.mobilePhotoCapFaulted = true;
     addFault("first_screen_order", "stylesheet",
-      "No phone width photo height cap at or under 220px for .detail .photo in the stylesheet",
+      "Phone width photo height cap at or under 220px still in stylesheet, v3 photo is full width",
       { shape: "photo_cap" });
   }
   return { headline, answer, verdict };
@@ -1513,9 +1612,21 @@ function homeChecks(pageId, app) {
     const slug = href.startsWith("#product=") ? decodeURIComponent(href.slice(9)) : null;
     const was = moneyFirst(clean((hero.querySelector(".hd-was") || {}).textContent || ""));
     const now = moneyFirst(clean((hero.querySelector(".hd-now") || {}).textContent || ""));
-    const down = moneyFirst(clean((hero.querySelector(".hd-chip") || {}).textContent || ""));
-    if (slug && now != null) CTX.tiles.push({ slug, price: now, surface: "home_biggest_drop", page: pageId, evidence: snippet(clean(renderedText(hero)), 180) });
-    CTX.headlineClaims.push({ surface: "home_biggest_drop", page: pageId, slug, was, now, down, kind: "drop", evidence: snippet(clean(renderedText(hero)), 220) });
+    const heroText = clean(renderedText(hero));
+    const downEl = hero.querySelector(".hd-chip, .hd-down, [class*=down]");
+    let down = moneyFirst(clean((downEl || {}).textContent || ""));
+    if (down == null) { const dm = /Down\s+\$([\d,]+(?:\.\d{2})?)/i.exec(heroText); if (dm) down = Math.round(parseFloat(dm[1].replace(/,/g, "")) * 100); }
+    if (down == null && was != null && now != null) down = was - now;
+    if (slug && now != null) CTX.tiles.push({ slug, price: now, surface: "home_biggest_drop", page: pageId, evidence: snippet(heroText, 180) });
+    CTX.headlineClaims.push({ surface: "home_biggest_drop", page: pageId, slug, was, now, down, kind: "drop", evidence: snippet(heroText, 220) });
+    /* Hero mainstream pick + red pill, Dec 13, 2026. */
+    if (!/Biggest drop worth acting on/i.test(heroText)) {
+      addFault("hero_mainstream_pick", pageId, "Hero label is not Biggest drop worth acting on: " + snippet(heroText, 180), { shape: "label" });
+    }
+    const pill = hero.querySelector(".hd-chip, [class*=pill], [class*=chip]");
+    if (pill && /down|save/i.test(clean(pill.textContent))) {
+      addFault("red_pill_home", pageId, "Hero saving in pill chip: " + clean(pill.textContent), { shape: "pill_chip" });
+    }
     const img = hero.querySelector("img");
     if (!img) bumpExtra("photo_missing_or_crop_risk", "headlineNoPhotoElement", "home_biggest_drop");
   }
@@ -1546,15 +1657,23 @@ function dropsChecks(pageId, app) {
   const rows = Array.from(app.querySelectorAll(".drop-row"));
   CTX.countInputs.dropsRows = rows.length;
   for (const row of rows) {
-    const slugEl = row.querySelector("[data-open]");
-    const slug = slugEl ? slugEl.getAttribute("data-open") : null;
+    const slugEl = row.querySelector("[data-open]") || (row.hasAttribute && row.hasAttribute("data-open") ? row : null);
+    let slug = slugEl ? slugEl.getAttribute("data-open") : null;
+    if (!slug) {
+      const link = (row.tagName === "A" ? row : null) || row.querySelector('a[href^="#product="]');
+      const href = link ? (link.getAttribute("href") || "") : "";
+      if (href.startsWith("#product=")) slug = decodeURIComponent(href.slice(9));
+    }
+    if (!slug && row.getAttribute) slug = row.getAttribute("data-slug");
     const t = clean(renderedText(row));
     const wasM = /Was\s+\$([\d,]+(?:\.\d{2})?)/i.exec(t);
     const nowM = /Now\s+\$([\d,]+(?:\.\d{2})?)/i.exec(t);
-    const downM = /Down\s+\$([\d,]+(?:\.\d{2})?)\s*·\s*([\d.]+)%/i.exec(t);
+    const downM = /(?:Down|Dropped)\s+\$([\d,]+(?:\.\d{2})?)\s*·\s*(?:about\s+)?([\d.]+)%/i.exec(t);
     const was = wasM ? Math.round(parseFloat(wasM[1].replace(/,/g, "")) * 100) : null;
     const now = nowM ? Math.round(parseFloat(nowM[1].replace(/,/g, "")) * 100) : null;
-    const down = downM ? Math.round(parseFloat(downM[1].replace(/,/g, "")) * 100) : (was != null && now != null ? was - now : null);
+    /* Exact down from was/now; displayed Down rounds to dollars. */
+    const down = (was != null && now != null) ? was - now
+      : (downM ? Math.round(parseFloat(downM[1].replace(/,/g, "")) * 100) : null);
     const pct = downM ? parseFloat(downM[2]) : null;
     if (slug && now != null) CTX.tiles.push({ slug, price: now, surface: "drops_row", page: pageId, evidence: snippet(t, 180) });
     CTX.headlineClaims.push({ surface: "drops_row", page: pageId, slug, was, now, down, pct, kind: "drop", evidence: snippet(t, 220) });
@@ -1697,23 +1816,18 @@ function headlineEligibilityChecks() {
       reasons.forEach(r => bumpExtra("headline_eligibility", "byReason", r.replace(/\$[\d,.]+/g, "$#").replace(/\(.*\)/, "").trim().slice(0, 60)));
     }
   }
-  /* Biggest-drop card: largest dollar drop + hidden tie. */
+  /* Hero card: mainstream pick, Dec 13, 2026. No longer largest
+     dollar drop; a luxury pick over $2,500 faults when an eligible
+     mainstream drop at or under $2,500 exists. */
   const hero = CTX.headlineClaims.find(c => c.surface === "home_biggest_drop");
-  if (hero && hero.down != null && eligibleDrops.length) {
-    const maxDown = Math.max(...eligibleDrops.map(c => c.down || 0));
-    if (hero.down < maxDown) {
-      const bigger = eligibleDrops.find(c => c.down === maxDown);
-      addFault("headline_eligibility", hero.page,
-        "Biggest drop card down " + moneyFmt(hero.down) + " but eligible Drops row " + bigger.slug +
-        " is down " + moneyFmt(maxDown) + " || " + hero.evidence,
-        { shape: "not_biggest" });
-    }
-    const tied = eligibleDrops.filter(c => c.down === hero.down && c.slug !== hero.slug);
-    if (tied.length && !/tie|tied|joint/i.test(hero.evidence)) {
-      addFault("hidden_ties", hero.page,
-        "Biggest drop " + hero.slug + " down " + moneyFmt(hero.down) + " ties " +
-        tied.map(c => c.slug).join(", ") + " with no tie named: " + hero.evidence,
-        { shape: "biggest_drop_tie" });
+  if (hero && hero.now != null && hero.now > 250000) {
+    const mainstream = eligibleDrops.filter(c => c.now != null && c.now <= 250000 && c.slug !== hero.slug);
+    if (mainstream.length) {
+      addFault("hero_mainstream_pick", hero.page,
+        "Hero pick " + hero.slug + " at " + moneyFmt(hero.now) + " over mainstream ceiling while " +
+        mainstream.length + " eligible drops at or under $2,500 exist, e.g. " + mainstream[0].slug +
+        " || " + hero.evidence,
+        { shape: "luxury_pick" });
     }
   }
   /* Drops rows tied on percent and dollars. */

@@ -485,7 +485,7 @@ async function main() {
             ? "; short is unavoidable, the chosen pool itself is short; every related price matches the record"
             : "; every related price matches the record"));
     const ansEl = doc.querySelector(".answer-summary");
-    const headEl = doc.querySelector(".headline-price");
+    const headEl = doc.querySelector(".headline-price, .pv3-price");
     const ansCents = ansEl ? money(ansEl.textContent) : null;
     const headCents = headEl ? money(headEl.textContent) : null;
     report(!!ansEl && ansCents !== null && headCents !== null && ansCents === headCents,
