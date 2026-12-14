@@ -84,6 +84,13 @@
      evidence of a contradiction, repeat a phrase legitimately.
    - terms_unnamed: a general site statement that no seller states
      a figure is not one retailer's terms, so it names no retailer.
+   - hidden_ties drops_row_tie (Dec 14, 2026): rows tied on percent
+     and dollars fault only when either row lacks a visible Tied
+     marker. A marked tie is not hidden; unmarked ties still fault.
+   - terms_unnamed (Dec 14, 2026): Warranty named only inside a
+     Not stated field list is a missing field name, not a warranty
+     term line, and names no retailer. Actual warranty terms still
+     fault unnamed.
    - related_cross_subcategory: same subcategory alternatives are
      counted only where they pass the standing presentation gate
      (photo, and stated fields at least a third of the category
@@ -771,6 +778,7 @@ function termsChecks(pageId, app, units, surface, hostProduct) {
     else if (/\b(shipping|delivery)\b/i.test(text) && /\b(calculated|free|flat|fee|charge|charges|paid|terms|policy|stated|checkout|freight)\b/i.test(text) &&
              !/alert|email/i.test(text)) type = "shipping";
     if (!type) continue;
+    if (type === "warranty" && /not stated:/i.test(text) && !/warranty/i.test(text.split(/not stated:/i)[0])) continue;
     /* Card delivery lines: brand hint from the card's product. */
     let hint = brandHint;
     const card = el.closest("article.card, .drop-row");
@@ -1676,7 +1684,7 @@ function dropsChecks(pageId, app) {
       : (downM ? Math.round(parseFloat(downM[1].replace(/,/g, "")) * 100) : null);
     const pct = downM ? parseFloat(downM[2]) : null;
     if (slug && now != null) CTX.tiles.push({ slug, price: now, surface: "drops_row", page: pageId, evidence: snippet(t, 180) });
-    CTX.headlineClaims.push({ surface: "drops_row", page: pageId, slug, was, now, down, pct, kind: "drop", evidence: snippet(t, 220) });
+    CTX.headlineClaims.push({ surface: "drops_row", page: pageId, slug, was, now, down, pct, kind: "drop", tiedMarked: /\bTied(?![a-z])/.test(t), evidence: snippet(t, 220) });
     const img = row.querySelector(".drop-photo img, img");
     if (!img || !(img.getAttribute("src") || "")) {
       addFault("photo_missing_or_crop_risk", pageId, "Drops row with no rendered photo: " + snippet(t, 140), { shape: "missing_drops_photo" });
@@ -1830,13 +1838,13 @@ function headlineEligibilityChecks() {
         { shape: "luxury_pick" });
     }
   }
-  /* Drops rows tied on percent and dollars. */
+  /* Drops rows tied on percent and dollars, fault only unmarked. */
   for (let i = 0; i < drops.length; i++) {
     for (let j = i + 1; j < drops.length; j++) {
-      if (drops[i].pct != null && drops[i].pct === drops[j].pct && drops[i].down === drops[j].down) {
+      if (drops[i].pct != null && drops[i].pct === drops[j].pct && drops[i].down === drops[j].down && !(drops[i].tiedMarked && drops[j].tiedMarked)) {
         addFault("hidden_ties", drops[i].page,
           "Drops rows tied at " + drops[i].pct + "% / " + moneyFmt(drops[i].down) + ": " +
-          drops[i].slug + " and " + drops[j].slug,
+          drops[i].slug + " tiedMarked=" + !!drops[i].tiedMarked + " and " + drops[j].slug + " tiedMarked=" + !!drops[j].tiedMarked + " || " + drops[i].evidence + " || " + drops[j].evidence,
           { shape: "drops_row_tie" });
       }
     }
