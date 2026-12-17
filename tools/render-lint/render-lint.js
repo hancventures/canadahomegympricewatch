@@ -455,7 +455,8 @@ const CLASS_DEFS = [
   ["method_wording_current", "How this works method wording outdated or incomplete (Dec 13, 2026)"],
   ["commission_statements", "Commission stated more than once on How this works (Dec 13, 2026)"],
   ["hero_mainstream_pick", "Home hero pick not mainstream or label wrong (Dec 13, 2026)"],
-  ["red_pill_home", "Red pill chip on home hero (Dec 13, 2026)"]
+  ["red_pill_home", "Red pill chip on home hero (Dec 13, 2026)"],
+  ["hero_price_proof", "Hero or Drops featured price without two agreeing buyable reads (Dec 17, 2026)"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -1792,6 +1793,42 @@ function compareChecks(pageId, app, catKey, catLabel) {
   });
 }
 
+function featuredPriceProof(rec, claim) {
+  const reasons = [];
+  const checks = (rec && Array.isArray(rec.checks) ? rec.checks : [])
+    .filter(c => c && typeof c.price_cents === "number" && c.checked_date);
+  if (!checks.length) return ["no recorded checks in export"];
+  const latest = checks[0];
+  if (claim.now == null || latest.price_cents !== claim.now) {
+    reasons.push("latest check " + moneyFmt(latest.price_cents) + " on " + latest.checked_date +
+      " does not equal featured now " + (claim.now == null ? "?" : moneyFmt(claim.now)));
+  }
+  if (stockState(latest.stock_note || rec.stock) !== "in stock") {
+    reasons.push("latest check is not definite in stock (" + (latest.stock_note || rec.stock || "unstated") + ")");
+  }
+  const sameDayConflict = checks.find(c => c.checked_date === latest.checked_date && c.price_cents !== latest.price_cents);
+  if (sameDayConflict) {
+    reasons.push("same day contradiction on " + latest.checked_date + ": " +
+      moneyFmt(sameDayConflict.price_cents) + " (" + (sameDayConflict.check_kind || "check") + ") against " +
+      moneyFmt(latest.price_cents) + " (" + (latest.check_kind || "check") + ")");
+  }
+  let agreeing = 0;
+  while (agreeing < checks.length && checks[agreeing].price_cents === latest.price_cents &&
+      stockState(checks[agreeing].stock_note || rec.stock) === "in stock") agreeing++;
+  if (agreeing < 2) reasons.push("only " + agreeing + " agreeing latest buyable read(s), second read required");
+  const prior = checks[agreeing];
+  if (!prior) reasons.push("no prior recorded price before the agreeing reads");
+  else if (claim.was == null || prior.price_cents !== claim.was) {
+    reasons.push("prior recorded price " + moneyFmt(prior.price_cents) + " on " + prior.checked_date +
+      " does not equal featured was " + (claim.was == null ? "?" : moneyFmt(claim.was)));
+  }
+  if (rec.variants && rec.variants.length && claim.now != null &&
+      !rec.variants.some(v => v.price === claim.now)) {
+    reasons.push("featured now matches no recorded exact variant");
+  }
+  return reasons;
+}
+
 function headlineEligibilityChecks() {
   const drops = CTX.headlineClaims.filter(c => c.surface === "drops_row");
   const eligibleDrops = [];
@@ -1816,6 +1853,16 @@ function headlineEligibilityChecks() {
     if (/total with delivery|delivered total/i.test(claim.evidence) && rec) {
       const ship = shippingState((rec.ship || "") + " " + (rec.shipNote || ""), claim.now);
       if (ship.state !== "proven_free") reasons.push("delivered claim without proven shipping (" + ship.reason + ")");
+    }
+    if (claim.kind === "drop" && (claim.surface === "home_biggest_drop" || claim.surface === "drops_row")) {
+      const proofReasons = featuredPriceProof(rec, claim);
+      if (proofReasons.length) {
+        addFault("hero_price_proof", claim.page,
+          claim.surface + " " + (claim.slug || "?") + ": " + proofReasons.join("; ") + " || " + claim.evidence,
+          { shape: claim.surface });
+        proofReasons.forEach(r => bumpExtra("hero_price_proof", "byReason",
+          r.replace(/\$[\d,.]+/g, "$#").replace(/\(.*\)/, "").trim().slice(0, 70)));
+      }
     }
     if (reasons.length) {
       addFault("headline_eligibility", claim.page,
