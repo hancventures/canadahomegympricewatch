@@ -1,0 +1,5 @@
+extract_detail: OK
+Products: 2203, checks moved: 59181, feature rows moved: 20506
+Precompute: latest 2026-12-29, drops 25, recent changes 12
+index.html bytes: 18658266 -> 6456214 (saved 12202052)
+Detail files total bytes: 13212334 across 2203 files in assets/detail/

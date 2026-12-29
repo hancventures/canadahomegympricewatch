@@ -468,7 +468,8 @@ const CLASS_DEFS = [
   ["hero_mainstream_pick", "Home hero pick not mainstream or label wrong (Dec 13, 2026)"],
   ["red_pill_home", "Red pill chip on home hero (Dec 13, 2026)"],
   ["hero_price_proof", "Hero or Drops featured price without two agreeing buyable reads (Dec 17, 2026)"],
-  ["chart_dot_crowding", "Price history chart dots not thinned to settled marks, or lowest marker count wrong (Dec 28, 2026)"]
+  ["chart_dot_crowding", "Price history chart dots not thinned to settled marks, or lowest marker count wrong (Dec 28, 2026)"],
+  ["static_indexing", "Static product or category page missing, title or meta not unique, canonical not self, JSON-LD price not the record price, or fragment link on a static page (Dec 29, 2026)"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -2336,6 +2337,62 @@ async function main() {
       recordDropsCount = w.eval("computeDrops().length");
     }
   } catch (e) { recordDropsCount = null; }
+  /* Static indexing pages (Dec 29, 2026): when the run passes
+     --static <dir>, the generated static tree in that directory is
+     checked against the record: every product has a page at
+     products/<slug>/index.html with a unique title and meta, a self
+     canonical, static JSON-LD whose Offer price equals the record
+     price, and no fragment links; every public category has a page
+     linking every product in it. */
+  const staticArgIdx = process.argv.indexOf("--static");
+  if (staticArgIdx >= 0 && process.argv[staticArgIdx + 1]) {
+    const sDir = path.resolve(process.argv[staticArgIdx + 1]);
+    const titles = new Map(), metas = new Map();
+    const byPub = {};
+    products.forEach(p => { (byPub[p.pub] = byPub[p.pub] || []).push(p); });
+    products.forEach(p => {
+      const pageId = "static:" + p.slug;
+      const f = path.join(sDir, "products", p.slug, "index.html");
+      if (!fs.existsSync(f)) { addFault("static_indexing", pageId, "static product page missing"); return; }
+      const h = fs.readFileSync(f, "utf8");
+      const title = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+      const meta = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+      if (!title) addFault("static_indexing", pageId, "no title");
+      else if (titles.has(title)) addFault("static_indexing", pageId, "title duplicates " + titles.get(title));
+      else titles.set(title, p.slug);
+      if (!meta) addFault("static_indexing", pageId, "no meta description");
+      else if (metas.has(meta)) addFault("static_indexing", pageId, "meta duplicates " + metas.get(meta));
+      else metas.set(meta, p.slug);
+      const canon = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || "";
+      if (canon !== "https://canadahomegym.ca/products/" + p.slug + "/")
+        addFault("static_indexing", pageId, "canonical not self: " + canon);
+      let ldPrice = null;
+      const ldm = h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      if (ldm) {
+        try {
+          const ld = JSON.parse(ldm[1]);
+          const prod = (ld["@graph"] || []).find(x => x["@type"] === "Product");
+          if (prod && prod.offers) ldPrice = prod.offers.price;
+        } catch (e) {}
+      }
+      if (ldPrice == null) addFault("static_indexing", pageId, "no static Product JSON-LD price");
+      else if (Math.round(parseFloat(ldPrice) * 100) !== p.price)
+        addFault("static_indexing", pageId, "JSON-LD price " + ldPrice + " != record " + (p.price / 100).toFixed(2));
+      if (/#product=|href="#/.test(h)) addFault("static_indexing", pageId, "fragment link on static page");
+    });
+    Object.keys(byPub).forEach(pub => {
+      const pageId = "static-cat:" + pub;
+      const f = path.join(sDir, pub, "index.html");
+      if (!fs.existsSync(f)) { addFault("static_indexing", pageId, "static category page missing"); return; }
+      const h = fs.readFileSync(f, "utf8");
+      byPub[pub].forEach(p => {
+        if (!h.includes('href="/products/' + p.slug + '/"'))
+          addFault("static_indexing", pageId, "category page does not link " + p.slug);
+      });
+      if (/#product=|href="#/.test(h)) addFault("static_indexing", pageId, "fragment link on static category page");
+    });
+  }
+
   headlineEligibilityChecks();
   countsChecks(recordDropsCount);
   tileVsPageChecks();
