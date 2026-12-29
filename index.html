@@ -582,6 +582,7 @@ button.wch-thumb{border:0;padding:0;cursor:pointer;min-height:0}
 .hist-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:.78rem;color:var(--dim);margin-top:4px}
 .hist-cap .price{font-weight:600}
 .hist-flat{font-size:.92rem;color:var(--dim);margin-top:8px}
+.hist-axis{display:flex;justify-content:space-between;font-size:12px;color:#5A6B7A;margin-top:2px}
 .hist-changes{list-style:none;margin:6px 0 0;padding:0}
 .hist-changes li{padding:12px 0;border-top:1px solid var(--border)}
 .hist-changes li:first-child{border-top:none;padding-top:4px}
@@ -4638,34 +4639,46 @@ function priceHistoryHtml(p){
   var filtered = activeRange==="all" ? chrono : chrono.filter(function(c){ return histDateMs(c.checked_date) >= histDateMs(latest.checked_date) - Number(activeRange)*86400000; });
   var viewFirst = filtered[0] || first, viewLatest = filtered[filtered.length-1] || latest;
   var singlePoint = filtered.length===1;
-  /* Step chart geometry. The price holds flat between checks and
-     moves at the check that read the new price, so the line steps:
-     across at the old price, then up or down at the new check's date. */
-  var W = 640, H = 200, PADX = 16, PADTOP = 20, PADBOT = 20;
-  var viewPrices = filtered.map(function(c){ return c.price_cents; });
-  var domainVals = viewPrices.slice();
-  var dMin = Math.min.apply(null, domainVals), dMax = Math.max.apply(null, domainVals);
-  var flat = dMax===dMin;
-  var padAmt = flat ? 0 : (dMax-dMin)*0.15;
-  var yMin = dMin-padAmt, yMax = dMax+padAmt;
-  var t0 = histDateMs(viewFirst.checked_date), t1 = histDateMs(viewLatest.checked_date);
-  function xFor(i, date){
-    if (filtered.length===1) return W/2;
+  /* Step chart geometry (settled view, Dec 28, 2026): the view's
+     checks settle through settledChangeReads, the same helper the
+     change log uses, and only those settled points plot, so the
+     chart and the change log agree. The price holds flat between
+     settled reads and moves at the read that read the new price,
+     so the line steps: across at the old price, then up or down
+     at the new read's date. */
+  var settledView = settledChangeReads(filtered);
+  var settledPrices = settledView.map(function(c){ return c.price_cents; });
+  var settledMin = settledPrices.length ? Math.min.apply(null, settledPrices) : 0;
+  var settledMax = settledPrices.length ? Math.max.apply(null, settledPrices) : 0;
+  var flat = settledMax===settledMin;
+  var settledSingle = settledView.length===1;
+  var W = 640, PADX = 14;
+  var H, PADTOP, PADBOT;
+  if (settledSingle){ H = 200; PADTOP = 20; PADBOT = 20; }
+  else if (flat){ H = 84; PADTOP = 26; PADBOT = 14; }
+  else { H = 216; PADTOP = 30; PADBOT = 16; }
+  var viewLowest = settledMin;
+  var t0 = settledView.length ? histDateMs(settledView[0].checked_date) : histDateMs(viewFirst.checked_date);
+  var t1 = settledView.length ? histDateMs(settledView[settledView.length-1].checked_date) : histDateMs(viewLatest.checked_date);
+  function xFor(date){
+    if (settledSingle) return W/2;
     if (t1 > t0) return PADX + ((histDateMs(date)-t0)/(t1-t0))*(W-PADX*2);
-    return PADX + (i/(filtered.length-1))*(W-PADX*2);
+    return PADX;
   }
   function yFor(price){
-    if (flat || yMax===yMin) return H/2;
-    return PADTOP + (1-(price-yMin)/(yMax-yMin))*(H-PADTOP-PADBOT);
+    if (settledSingle) return H/2;
+    if (flat) return PADTOP + (H-PADTOP-PADBOT)/2;
+    var padAmt = (settledMax-settledMin)*0.14;
+    var yLo = settledMin-padAmt, yHi = settledMax+padAmt;
+    return PADTOP + (1-(price-yLo)/(yHi-yLo))*(H-PADTOP-PADBOT);
   }
-  var pts = filtered.map(function(c, i){ return { x:xFor(i, c.checked_date), y:yFor(c.price_cents), c:c }; });
+  var pts = settledView.map(function(c){ return { x:xFor(c.checked_date), y:yFor(c.price_cents), c:c }; });
   var stepPath = "";
   pts.forEach(function(pt, i){
     if (i===0) stepPath = "M "+pt.x.toFixed(1)+" "+pt.y.toFixed(1);
     else { var pp = pts[i-1]; stepPath += " L "+pt.x.toFixed(1)+" "+pp.y.toFixed(1)+" L "+pt.x.toFixed(1)+" "+pt.y.toFixed(1); }
   });
-  var viewPricedReads = filtered.filter(function(c){ return c.check_kind!=="correction"; });
-  var viewLowest = Math.min.apply(null, (viewPricedReads.length ? viewPricedReads : filtered).map(function(c){ return c.price_cents; }));
+  function histAnchor(x){ return x<=60 ? "start" : (x>=580 ? "end" : "middle"); }
   /* Change log (settled derivation, Dec 7, 2026): the list is built
      from the settled reads only (see settledChangeReads), so a read a
      later correction overrode, or a feed read the next governing read
@@ -4703,16 +4716,55 @@ function priceHistoryHtml(p){
     h += '</div>';
   }
   h += '<figure class="hist-fig"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Step chart of shelf price at each recorded check, from '+fmtDate(viewFirst.checked_date)+' to '+fmtDate(viewLatest.checked_date)+'. Lowest in this view '+cad(viewLowest)+'.">';
-  if (pts.length>1) h += '<path d="'+stepPath+'" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />';
-  pts.forEach(function(pt){
-    var isLow = pt.c.price_cents===viewLowest;
-    h += '<circle cx="'+pt.x+'" cy="'+pt.y+'" r="'+(isLow?7:4.5)+'" fill="var(--red)"'+(isLow?' stroke="var(--navy)" stroke-width="2.5"':'')+'><title>'+esc(fmtDate(pt.c.checked_date)+": "+cad(pt.c.price_cents)+" ("+checkKindLabel(pt.c.check_kind).toLowerCase()+")"+(isLow?" — lowest in this view":""))+'</title></circle>';
-  });
+  if (settledSingle){
+    pts.forEach(function(pt){
+      var isLow = pt.c.price_cents===viewLowest;
+      h += '<circle cx="'+pt.x+'" cy="'+pt.y+'" r="'+(isLow?7:4.5)+'" fill="var(--red)"'+(isLow?' stroke="var(--navy)" stroke-width="2.5"':'')+'><title>'+esc(fmtDate(pt.c.checked_date)+": "+cad(pt.c.price_cents)+" ("+checkKindLabel(pt.c.check_kind).toLowerCase()+")"+(isLow?" — lowest in this view":""))+'</title></circle>';
+    });
+  } else {
+    h += '<line x1="14" y1="'+(H-6)+'" x2="626" y2="'+(H-6)+'" stroke="#D8E0E7" stroke-width="1.5"/>';
+    h += '<path d="'+stepPath+'" fill="none" stroke="#0E2A47" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    var markIdx = [];
+    pts.forEach(function(pt, i){ if (i===0 || i===pts.length-1 || pt.c.price_cents!==pts[i-1].c.price_cents) markIdx.push(i); });
+    var redIdx = -1;
+    if (!flat){
+      for (var mi=0; mi<markIdx.length; mi++){ if (pts[markIdx[mi]].c.price_cents===settledMin){ redIdx = markIdx[mi]; break; } }
+    }
+    markIdx.forEach(function(i){
+      var pt = pts[i];
+      if (i===redIdx) h += '<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="6" fill="#D80621" stroke="#fff" stroke-width="2"/>';
+      else h += '<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="4.5" fill="#0E2A47" stroke="#fff" stroke-width="1.5"/>';
+    });
+    if (flat){
+      var fpt = pts[0];
+      h += '<text x="'+fpt.x.toFixed(1)+'" y="'+(fpt.y-12).toFixed(1)+'" font-size="15" font-weight="700" fill="#0E2A47" text-anchor="start">'+cad(settledPrices[0])+'</text>';
+    } else {
+      var imax = settledPrices.indexOf(settledMax), imin = settledPrices.indexOf(settledMin), ilast = pts.length-1;
+      var hpt = pts[imax];
+      h += '<text x="'+hpt.x.toFixed(1)+'" y="'+(hpt.y-12).toFixed(1)+'" font-size="15" font-weight="700" fill="#0E2A47" text-anchor="'+histAnchor(hpt.x)+'">'+cad(settledMax)+'</text>';
+      if (imin!==imax){
+        var lpt = pts[imin];
+        if (imin===ilast){
+          h += '<text x="'+lpt.x.toFixed(1)+'" y="'+(lpt.y-12).toFixed(1)+'" font-size="15" font-weight="700" fill="#D80621" text-anchor="end">'+cad(settledMin)+'</text>';
+        } else {
+          h += '<text x="'+lpt.x.toFixed(1)+'" y="'+(lpt.y+26).toFixed(1)+'" font-size="15" font-weight="700" fill="#D80621" text-anchor="'+histAnchor(lpt.x)+'">'+cad(settledMin)+'</text>';
+        }
+      }
+      if (ilast!==imax && ilast!==imin){
+        var lastPt = pts[ilast];
+        var lastDy = settledPrices[ilast] > (settledMin+settledMax)/2 ? 26 : -12;
+        h += '<text x="'+lastPt.x.toFixed(1)+'" y="'+(lastPt.y+lastDy).toFixed(1)+'" font-size="15" font-weight="700" fill="#0E2A47" text-anchor="end">'+cad(settledPrices[ilast])+'</text>';
+      }
+    }
+  }
   h += '</svg></figure>';
-  if (singlePoint){
+  if (!settledSingle){
+    h += '<div class="hist-axis"><span>'+fmtDate(settledView[0].checked_date)+'</span><span>'+fmtDate(settledView[settledView.length-1].checked_date)+'</span></div>';
+  }
+  if (settledSingle){
     h += '<p class="hist-flat">'+(chrono.length===1 ? 'Price record starts '+fmtDate(first.checked_date)+'. One check recorded so far.' : 'One recorded check in this view, '+fmtDate(viewFirst.checked_date)+'.')+'</p>';
   } else if (flat){
-    h += '<p class="hist-flat">The recorded shelf price has not moved in this view.</p>';
+    h += '<p class="hist-flat">Same shelf price at all '+filtered.length+' checks, '+fmtDate(viewFirst.checked_date)+' to '+fmtDate(viewLatest.checked_date)+'.</p>';
   }
   h += '<h4 style="margin-top:20px">Changes</h4><ul class="hist-changes">';
   changeLog.forEach(function(entry){

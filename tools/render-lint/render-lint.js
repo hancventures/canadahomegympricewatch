@@ -263,6 +263,17 @@
       measure pixels, so this judges order and the cap rule, not a
       rendered fold line. The 390px model lives in
       measure-open-pages.js.
+   30 chart_dot_crowding — the price history chart (Dec 28, 2026
+     chart fix, a standing check the day the fix landed): dots
+     must be thinned to the settled marks (first settled read,
+     each settled price change, latest settled read, settled with
+     the site's own settledChangeReads rule so the chart and the
+     change log agree), and the red lowest marker must number
+     exactly one on a moving chart and zero on a flat chart.
+     Expected counts are recomputed from the record, never read
+     off the chart's own claims. Judged on the default All
+     records view the page loads with; a page settling to one
+     point keeps the legacy centred dot and is out of scope.
 */
 "use strict";
 const fs = require("fs");
@@ -456,7 +467,8 @@ const CLASS_DEFS = [
   ["commission_statements", "Commission stated more than once on How this works (Dec 13, 2026)"],
   ["hero_mainstream_pick", "Home hero pick not mainstream or label wrong (Dec 13, 2026)"],
   ["red_pill_home", "Red pill chip on home hero (Dec 13, 2026)"],
-  ["hero_price_proof", "Hero or Drops featured price without two agreeing buyable reads (Dec 17, 2026)"]
+  ["hero_price_proof", "Hero or Drops featured price without two agreeing buyable reads (Dec 17, 2026)"],
+  ["chart_dot_crowding", "Price history chart dots not thinned to settled marks, or lowest marker count wrong (Dec 28, 2026)"]
 ];
 const faults = new Map();
 for (const [id, title] of CLASS_DEFS) {
@@ -632,7 +644,7 @@ function disclosureChecks(pageId, app, surface, hostProduct) {
   }
 }
 
-const KNOWN_CAMEL_BRANDS = new Set(["dB","FitPass","WiFi","iFit","iFIT","ViaFit","PowerBlock","FedEx","CrossBox","DuraFirm","ClearView","ApeLink","ApeRails","YouTube","NordicTrack","MyRack","WaterRower","SmartRate","PressReader","FloorScore","SkiErg","RowErg","BikeErg","PowerMax","ClimbMill","AssaultRunner","LifeSpring","MagnaDrive","FlexDeck","LxWxH","LxW","InStock","OutOfStock","Nuobell","NUOBELL","SelectTech","Bowflex","ProForm","FreeMotion","LifeFitness","Precor","Matrix","Spirit","Vision","Horizon","Peloton","Echelon","iFIT","Kinomap","Zwift","Garmin","Apple","Bluetooth","SmartWatch","PowerTower","DipStation","PolyV","kHz","MHz","GHz","HeartRate","SmartBike","AirBike","RowErg","SkiErg","EchoBike","AssaultBike","TrueForm","Woodway","LifeSpan","DeskBike","FlexiSpot","SunnyHealth","Marcy","Weider","GoldGym","BodySolid","Powerline","TuffStuff","Hoist","BodyCraft","Inspire","FitnessReality","Stamina","Exerpeutic","ProGear","UREVO","MERACH","YESOUL","Echelon","NordicTrack","ProForm","iFit","ViaFit","FitPass","iOS","macOS","tvOS","watchOS","iPhone","iPad","AirPods","HeartRate","SmartWatch","PowerTower","RapidSync","FeatherLight","SixStar","SpotterArms","WaterFlywheel","WaterFlyWheel","InStoreOnly","SmartConsole","TouchScreen","HeartRate","PowerIncline","AutoIncline","QuickSpeed","EasyLift","SpaceSaver","FoldFlat","UltraQuiet","WhisperQuiet","SilentDrive","MagneticDrive","AirResistance","WaterResistance","WeightShift","LiftAssist","EverGrip","DuraSlab","iPod","SmartGrip","QuickFold","EasyFold","SpaceSaving","UltraCompact","ProForm","NordicTrack","iFit","MyFit","FitTrack","PulseGrip","ComfortGrip","ErgoGrip","PowerGrip","SteelFrame","AluFrame","RunFit","SpringFlex","AutoBreeze","RunFlex","UltraZone","WhisperStride","FlexDeck","TrackConnect","GoConsole","EnergySaver","ShockAbsorption","CushionFlex","SoftDrop","EasyLift","PowerFold","AutoFold","QuickStart","HeartRate","PulseSensor","BodyFat","MuscleGroup","WorkoutProgram","LateralX","SmartAdjust","CrossFit","ProGrip","MultiGrip","SandBells","SandBell","CrossRamp","PerfectStride","UltraGlide","ComfortMax","RoHS","ImpactProof","SoftStep","SureGrip","AutoAdjust","FreeStep","ActivePulse","ComfortSelect"]);
+const KNOWN_CAMEL_BRANDS = new Set(["dB","FitPass","WiFi","iFit","iFIT","ViaFit","PowerBlock","FedEx","CrossBox","DuraFirm","ClearView","ApeLink","ApeRails","YouTube","NordicTrack","MyRack","WaterRower","SmartRate","PressReader","FloorScore","SkiErg","RowErg","BikeErg","PowerMax","ClimbMill","AssaultRunner","LifeSpring","MagnaDrive","FlexDeck","LxWxH","LxW","InStock","OutOfStock","Nuobell","NUOBELL","SelectTech","Bowflex","ProForm","FreeMotion","LifeFitness","Precor","Matrix","Spirit","Vision","Horizon","Peloton","Echelon","iFIT","Kinomap","Zwift","Garmin","Apple","Bluetooth","SmartWatch","PowerTower","DipStation","PolyV","kHz","MHz","GHz","HeartRate","SmartBike","AirBike","RowErg","SkiErg","EchoBike","AssaultBike","TrueForm","Woodway","LifeSpan","DeskBike","FlexiSpot","SunnyHealth","Marcy","Weider","GoldGym","BodySolid","Powerline","TuffStuff","Hoist","BodyCraft","Inspire","FitnessReality","Stamina","Exerpeutic","ProGear","UREVO","MERACH","YESOUL","Echelon","NordicTrack","ProForm","iFit","ViaFit","FitPass","iOS","macOS","tvOS","watchOS","iPhone","iPad","AirPods","HeartRate","SmartWatch","PowerTower","RapidSync","FeatherLight","SixStar","SpotterArms","WaterFlywheel","WaterFlyWheel","InStoreOnly","SmartConsole","TouchScreen","HeartRate","PowerIncline","AutoIncline","QuickSpeed","EasyLift","SpaceSaver","FoldFlat","UltraQuiet","WhisperQuiet","SilentDrive","MagneticDrive","AirResistance","WaterResistance","WeightShift","LiftAssist","EverGrip","DuraSlab","iPod","SmartGrip","QuickFold","EasyFold","SpaceSaving","UltraCompact","ProForm","NordicTrack","iFit","MyFit","FitTrack","PulseGrip","ComfortGrip","ErgoGrip","PowerGrip","SteelFrame","AluFrame","RunFit","SpringFlex","AutoBreeze","RunFlex","UltraZone","WhisperStride","FlexDeck","TrackConnect","GoConsole","EnergySaver","ShockAbsorption","CushionFlex","SoftDrop","EasyLift","PowerFold","AutoFold","QuickStart","HeartRate","PulseSensor","BodyFat","MuscleGroup","WorkoutProgram","LateralX","SmartAdjust","CrossFit","ProGrip","SandBells","SandBell","CrossRamp","PerfectStride","UltraGlide","ComfortMax","RoHS","ImpactProof","SoftStep","SureGrip","AutoAdjust","FreeStep","ActivePulse","ComfortSelect","MultiGrip"]);
 const INTERNAL_PHRASES = ["both ways", "never resolved", "recorded both ways", "TODO", "FIXME", "internal note", "checkFailed", "verdictText"];
 function stitchedChecks(pageId, app, units) {
   const raw = renderedText(app);
@@ -1132,6 +1144,113 @@ function audienceTokens(name) {
   return out;
 }
 
+/* Class 30 helpers: the site's own stock label and settled change
+   read rules, copied so the expected chart can be recomputed from
+   the record exactly the way the page settles its change log. */
+function lintShortStockLabel(note) {
+  const raw = String(note == null ? "" : note).trim();
+  if (!raw) return "Not stated";
+  const s = raw.toLowerCase();
+  if (/instoreonly|in store only/.test(s)) return "In store only";
+  const hasIn = /\bin stock\b/.test(s);
+  const hasOut = /out of stock|sold out/.test(s);
+  if (hasIn && hasOut) return "Partly in stock";
+  if (/pre[-\s]?order|pre[-\s]?sale/.test(s)) return "Pre-order";
+  if (/back[-\s]?order/.test(s)) return "Back order";
+  if (hasOut) return "Out of stock";
+  if (/low stock|last quantities|only \d+ left/.test(s)) return "Low stock";
+  if (hasIn) return "In stock";
+  if (/\bavailable\b/.test(s)) return "Available";
+  const firstClause = raw.split(/[.;]/)[0].trim();
+  return firstClause.length > 32 ? firstClause.slice(0, 32).trim() + "…" : firstClause;
+}
+function lintSettledChangeReads(chrono) {
+  const groups = [], gidx = {};
+  chrono.forEach(c => {
+    const k = c.checked_date;
+    if (!(k in gidx)) { gidx[k] = groups.length; groups.push([]); }
+    groups[gidx[k]].push(c);
+  });
+  let settled = groups.map(g => {
+    let corr = null, page = null, feed = null;
+    g.forEach(c => {
+      if (c.check_kind === "correction") corr = c;
+      else if (c.check_kind === "full" || c.check_kind === "pulse") page = c;
+      else if (c.check_kind === "feed") feed = c;
+    });
+    if (corr) return { c: corr, prov: false };
+    if (page) return { c: page, prov: false };
+    if (feed) return { c: feed, prov: true };
+    return { c: g[g.length - 1], prov: false };
+  });
+  settled = settled.filter((s, idx) => {
+    if (!s.prov) return true;
+    for (let j = idx + 1; j < settled.length; j++) {
+      if (settled[j].prov) continue;
+      return settled[j].c.price_cents === s.c.price_cents &&
+        lintShortStockLabel(settled[j].c.stock_note) === lintShortStockLabel(s.c.stock_note);
+    }
+    return true;
+  });
+  settled = settled.filter((s, idx) => {
+    const nxt = settled[idx + 1];
+    if (!nxt || nxt.c.check_kind !== "correction") return true;
+    if (daysBetween(s.c.checked_date, nxt.c.checked_date) > 2) return true;
+    return nxt.c.price_cents === s.c.price_cents &&
+      lintShortStockLabel(nxt.c.stock_note) === lintShortStockLabel(s.c.stock_note);
+  });
+  return settled.map(s => s.c);
+}
+
+/* 30 chart dot crowding: rendered chart dots against the settled
+   marks recomputed from the record, and the red lowest marker
+   count (one on a moving chart, none on a flat chart). */
+function chartChecks(pageId, app, p) {
+  const checks = Array.isArray(p.checks) ? p.checks : [];
+  if (checks.length < 2) return;
+  const chrono = checks.slice().reverse().sort((a, b) =>
+    a.checked_date < b.checked_date ? -1 : (a.checked_date > b.checked_date ? 1 : 0));
+  const settled = lintSettledChangeReads(chrono);
+  if (settled.length <= 1) return;
+  const section = app.querySelector("section.hist");
+  const svg = section ? section.querySelector("svg") : null;
+  if (!svg) {
+    addFault("chart_dot_crowding", pageId,
+      "Price history chart missing: " + checks.length + " recorded checks, " +
+      settled.length + " settled points, no svg rendered",
+      { shape: "chart_missing" });
+    return;
+  }
+  const marks = new Set([0, settled.length - 1]);
+  settled.forEach((c, i) => { if (i > 0 && c.price_cents !== settled[i - 1].price_cents) marks.add(i); });
+  const circles = Array.from(svg.querySelectorAll("circle"));
+  if (circles.length !== marks.size) {
+    addFault("chart_dot_crowding", pageId,
+      "Chart renders " + circles.length + " dots for " + settled.length +
+      " settled points (" + checks.length + " recorded checks); expected " +
+      marks.size + " (first read, each price change, latest read)",
+      { shape: "dot_count" });
+  }
+  const prices = settled.map(c => c.price_cents);
+  const flat = Math.min.apply(null, prices) === Math.max.apply(null, prices);
+  const isRed = c => /#d80621|var\(--red\)/i.test(
+    (c.getAttribute("fill") || "") + " " + (c.getAttribute("style") || ""));
+  let redDots = circles.filter(isRed);
+  if (circles.length && !circles.some(c => c.getAttribute("fill"))) {
+    /* Fills carried by CSS alone: the lowest marker is the one
+       enlarged dot (r 6 against the ordinary 4.5). */
+    redDots = circles.filter(c => parseFloat(c.getAttribute("r") || "0") >= 6);
+  }
+  const wantRed = flat ? 0 : 1;
+  if (redDots.length !== wantRed) {
+    addFault("chart_dot_crowding", pageId,
+      "Chart carries " + redDots.length + " red lowest marker(s); expected " + wantRed +
+      (flat ? " on a flat price chart" :
+        " (one, at the lowest settled point " + moneyFmt(Math.min.apply(null, prices)) + ")"),
+      { shape: "lowest_marker_count" });
+  }
+}
+
 function productPageChecks(pageId, app, p) {
   const answerEl = app.querySelector(".answer-summary");
   const answer = answerEl ? clean(renderedText(answerEl)) : "";
@@ -1545,6 +1664,10 @@ function productPageChecks(pageId, app, p) {
       "Phone width photo height cap at or under 220px still in stylesheet, v3 photo is full width",
       { shape: "photo_cap" });
   }
+
+  /* 30 chart dot crowding (Dec 28, 2026) */
+  chartChecks(pageId, app, p);
+
   return { headline, answer, verdict };
 }
 
