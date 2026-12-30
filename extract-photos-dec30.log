@@ -1,0 +1,10 @@
+Products: 2203
+Photos extracted: 2203
+Products without a photo: 0
+Non-data photo values left unchanged: 0
+Original decoded image data: 76,736,878 bytes
+WebP photo files: 50,046,220 bytes
+Photo size reduction: 26,690,658 bytes
+Source HTML: 121,082,118 bytes
+Output HTML: 18,862,199 bytes (index-new.html)
+Photo directory: assets/photos
