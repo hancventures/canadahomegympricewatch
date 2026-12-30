@@ -1,6 +1,6 @@
-render gate: candidate /workspaces/canadahomegympricewatch/index.html (18863123 bytes)
-render gate: split candidate, 2207 detail files
-render gate: record loaded, 2203 products
+render gate: candidate /workspaces/canadahomegympricewatch/index.html (18855252 bytes)
+render gate: split candidate, 2206 detail files
+render gate: record loaded, 2202 products
 PASS what-changed home section — rendered 6 of 6 expected entries (record holds 12 recent changes)
 PASS drops view — rendered 25 rows, record holds 25 drops
 render gate: sampling 24 product pages (seed 20261204)
@@ -16,26 +16,26 @@ PASS history northern-fitness-altas-al-3087b-all-in-one-trainer — expected 42 
 PASS stock northern-fitness-altas-al-3087b-all-in-one-trainer — no current stock claim rendered
 PASS related northern-fitness-altas-al-3087b-all-in-one-trainer — 4 related anchors, chosen pool 34, attainable 4; every related price matches the record
 PASS answer northern-fitness-altas-al-3087b-all-in-one-trainer — answer price 356915 cents, headline price 356915 cents (agree)
-PASS history northern-fitness-ad80-adjustable-dumbbell-set — expected 39 recorded checks; rendered summary yes, See all checks count 39, change log rows 3
-PASS stock northern-fitness-ad80-adjustable-dumbbell-set — no current stock claim rendered
-PASS related northern-fitness-ad80-adjustable-dumbbell-set — 4 related anchors, chosen pool 145, attainable 4; every related price matches the record
-PASS answer northern-fitness-ad80-adjustable-dumbbell-set — answer price 67850 cents, headline price 67850 cents (agree)
+PASS history northern-fitness-ad80-adjustable-dumbbell-stand-bundle — expected 38 recorded checks; rendered summary yes, See all checks count 38, change log rows 3
+PASS stock northern-fitness-ad80-adjustable-dumbbell-stand-bundle — no current stock claim rendered
+PASS related northern-fitness-ad80-adjustable-dumbbell-stand-bundle — 4 related anchors, chosen pool 145, attainable 4; every related price matches the record
+PASS answer northern-fitness-ad80-adjustable-dumbbell-stand-bundle — answer price 88900 cents, headline price 88900 cents (agree)
 PASS history fitness-depot-plus-glute-isolator-selectorized-machine — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 1
 PASS stock fitness-depot-plus-glute-isolator-selectorized-machine — no current stock claim rendered
 PASS related fitness-depot-plus-glute-isolator-selectorized-machine — 4 related anchors, chosen pool 204, attainable 4; every related price matches the record
 PASS answer fitness-depot-plus-glute-isolator-selectorized-machine — answer price 219900 cents, headline price 219900 cents (agree)
-PASS history treadmill-factory-vision-fitness-keystone-pl77-seated-calf-raise — expected 34 recorded checks; rendered summary yes, See all checks count 34, change log rows 1
-PASS stock treadmill-factory-vision-fitness-keystone-pl77-seated-calf-raise — no current stock claim rendered
-PASS related treadmill-factory-vision-fitness-keystone-pl77-seated-calf-raise — 4 related anchors, chosen pool 204, attainable 4; every related price matches the record
-PASS answer treadmill-factory-vision-fitness-keystone-pl77-seated-calf-raise — answer price 139900 cents, headline price 139900 cents (agree)
-PASS history bells-of-steel-manticore-four-post-power-rack-builder — expected 36 recorded checks; rendered summary yes, See all checks count 36, change log rows 3
-PASS stock bells-of-steel-manticore-four-post-power-rack-builder — no current stock claim rendered
-PASS related bells-of-steel-manticore-four-post-power-rack-builder — 4 related anchors, chosen pool 65, attainable 4; every related price matches the record
-PASS answer bells-of-steel-manticore-four-post-power-rack-builder — answer price 92199 cents, headline price 92199 cents (agree)
-PASS history great-life-fitness-vo3-fitness-b30-upright-bike — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 2
-PASS stock great-life-fitness-vo3-fitness-b30-upright-bike — no current stock claim rendered
-PASS related great-life-fitness-vo3-fitness-b30-upright-bike — 4 related anchors, chosen pool 109, attainable 4; every related price matches the record
-PASS answer great-life-fitness-vo3-fitness-b30-upright-bike — answer price 69900 cents, headline price 69900 cents (agree)
+PASS history treadmill-factory-vision-fitness-keystone-pl78-glute-trainer — expected 34 recorded checks; rendered summary yes, See all checks count 34, change log rows 1
+PASS stock treadmill-factory-vision-fitness-keystone-pl78-glute-trainer — no current stock claim rendered
+PASS related treadmill-factory-vision-fitness-keystone-pl78-glute-trainer — 4 related anchors, chosen pool 204, attainable 4; every related price matches the record
+PASS answer treadmill-factory-vision-fitness-keystone-pl78-glute-trainer — answer price 249900 cents, headline price 249900 cents (agree)
+PASS history bells-of-steel-manticore-collegiate-power-rack-builder — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 3
+PASS stock bells-of-steel-manticore-collegiate-power-rack-builder — no current stock claim rendered
+PASS related bells-of-steel-manticore-collegiate-power-rack-builder — 4 related anchors, chosen pool 65, attainable 4; every related price matches the record
+PASS answer bells-of-steel-manticore-collegiate-power-rack-builder — answer price 116999 cents, headline price 116999 cents (agree)
+PASS history great-life-fitness-vo3-fitness-r30-recumbent-bike — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
+PASS stock great-life-fitness-vo3-fitness-r30-recumbent-bike — no current stock claim rendered
+PASS related great-life-fitness-vo3-fitness-r30-recumbent-bike — 4 related anchors, chosen pool 109, attainable 4; every related price matches the record
+PASS answer great-life-fitness-vo3-fitness-r30-recumbent-bike — answer price 89900 cents, headline price 89900 cents (agree)
 PASS history dotmar-atlantis-b-275-flat-bench — expected 13 recorded checks; rendered summary yes, See all checks count 13, change log rows 1
 PASS stock dotmar-atlantis-b-275-flat-bench — no current stock claim rendered
 PASS related dotmar-atlantis-b-275-flat-bench — 4 related anchors, chosen pool 160, attainable 4; every related price matches the record
@@ -52,22 +52,22 @@ PASS history irwin-fitness-rack-mounted-a-horns — expected 8 recorded checks; 
 PASS stock irwin-fitness-rack-mounted-a-horns — no current stock claim rendered
 PASS related irwin-fitness-rack-mounted-a-horns — 4 related anchors, chosen pool 96, attainable 4; every related price matches the record
 PASS answer irwin-fitness-rack-mounted-a-horns — answer price 28875 cents, headline price 28875 cents (agree)
-PASS history gorila-sp3x-rig-add-on — expected 37 recorded checks; rendered summary yes, See all checks count 37, change log rows 3
-PASS stock gorila-sp3x-rig-add-on — no current stock claim rendered
-PASS related gorila-sp3x-rig-add-on — 4 related anchors, chosen pool 96, attainable 4; every related price matches the record
-PASS answer gorila-sp3x-rig-add-on — answer price 114900 cents, headline price 114900 cents (agree)
-PASS history great-life-fitness-matrix-u30-xir-upright-bike — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 2
-PASS stock great-life-fitness-matrix-u30-xir-upright-bike — no current stock claim rendered
-PASS related great-life-fitness-matrix-u30-xir-upright-bike — 4 related anchors, chosen pool 109, attainable 4; every related price matches the record
-PASS answer great-life-fitness-matrix-u30-xir-upright-bike — answer price 389900 cents, headline price 389900 cents (agree)
-PASS history costco-freemotion-i8-incline-trainer — expected 8 recorded checks; rendered summary yes, See all checks count 8, change log rows 3
-PASS stock costco-freemotion-i8-incline-trainer — no current stock claim rendered
-PASS related costco-freemotion-i8-incline-trainer — 4 related anchors, chosen pool 125, attainable 4; every related price matches the record
-PASS answer costco-freemotion-i8-incline-trainer — answer price 499999 cents, headline price 499999 cents (agree)
-PASS history gorila-af16-fold-rack — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 6
-PASS stock gorila-af16-fold-rack — no current stock claim rendered
-PASS related gorila-af16-fold-rack — 4 related anchors, chosen pool 14, attainable 4; every related price matches the record
-PASS answer gorila-af16-fold-rack — answer price 138700 cents, headline price 138700 cents (agree)
+PASS history gorila-sp1e-power-rack — expected 37 recorded checks; rendered summary yes, See all checks count 37, change log rows 3
+PASS stock gorila-sp1e-power-rack — no current stock claim rendered
+PASS related gorila-sp1e-power-rack — 4 related anchors, chosen pool 65, attainable 4; every related price matches the record
+PASS answer gorila-sp1e-power-rack — answer price 269900 cents, headline price 269900 cents (agree)
+PASS history great-life-fitness-matrix-u50-upright-exercise-bike-with-xr-console — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 2
+PASS stock great-life-fitness-matrix-u50-upright-exercise-bike-with-xr-console — no current stock claim rendered
+PASS related great-life-fitness-matrix-u50-upright-exercise-bike-with-xr-console — 4 related anchors, chosen pool 109, attainable 4; every related price matches the record
+PASS answer great-life-fitness-matrix-u50-upright-exercise-bike-with-xr-console — answer price 309900 cents, headline price 309900 cents (agree)
+PASS history costco-yesoul-r1-plus-t-rower — expected 8 recorded checks; rendered summary yes, See all checks count 8, change log rows 3
+PASS stock costco-yesoul-r1-plus-t-rower — no current stock claim rendered
+PASS related costco-yesoul-r1-plus-t-rower — 4 related anchors, chosen pool 36, attainable 4; every related price matches the record
+PASS answer costco-yesoul-r1-plus-t-rower — answer price 74999 cents, headline price 74999 cents (agree)
+PASS history gorila-freedom-rig — expected 37 recorded checks; rendered summary yes, See all checks count 37, change log rows 3
+PASS stock gorila-freedom-rig — no current stock claim rendered
+PASS related gorila-freedom-rig — 4 related anchors, chosen pool 6, attainable 4; every related price matches the record
+PASS answer gorila-freedom-rig — answer price 259900 cents, headline price 259900 cents (agree)
 PASS history great-life-fitness-nordictrack-2450-treadmill-new-2025-i — expected 7 recorded checks; rendered summary yes, See all checks count 7, change log rows 1
 PASS stock great-life-fitness-nordictrack-2450-treadmill-new-2025-i — no current stock claim rendered
 PASS related great-life-fitness-nordictrack-2450-treadmill-new-2025-i — 4 related anchors, chosen pool 125, attainable 4; every related price matches the record
@@ -76,26 +76,26 @@ PASS history fitness-depot-plus-jeu-de-disques-dagilite-50-pieces-avec-support �
 PASS stock fitness-depot-plus-jeu-de-disques-dagilite-50-pieces-avec-support — no current stock claim rendered
 PASS related fitness-depot-plus-jeu-de-disques-dagilite-50-pieces-avec-support — 4 related anchors, chosen pool 168, attainable 4; every related price matches the record
 PASS answer fitness-depot-plus-jeu-de-disques-dagilite-50-pieces-avec-support — answer price 2386 cents, headline price 2386 cents (agree)
-PASS history treadmill-factory-nike-rubber-bumper-plates-black-white — expected 34 recorded checks; rendered summary yes, See all checks count 34, change log rows 2
-PASS stock treadmill-factory-nike-rubber-bumper-plates-black-white — no current stock claim rendered
-PASS related treadmill-factory-nike-rubber-bumper-plates-black-white — 4 related anchors, chosen pool 60, attainable 4; every related price matches the record
-PASS answer treadmill-factory-nike-rubber-bumper-plates-black-white — answer price 5500 cents, headline price 5500 cents (agree)
-PASS history treadmill-factory-nuobell-580-adjustable-dumbbell-pair — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 3
-PASS stock treadmill-factory-nuobell-580-adjustable-dumbbell-pair — no current stock claim rendered
-PASS related treadmill-factory-nuobell-580-adjustable-dumbbell-pair — 4 related anchors, chosen pool 145, attainable 4; every related price matches the record
-PASS answer treadmill-factory-nuobell-580-adjustable-dumbbell-pair — answer price 78900 cents, headline price 78900 cents (agree)
+PASS history treadmill-factory-nike-grind-change-plates-wolf-grey-particle — expected 34 recorded checks; rendered summary yes, See all checks count 34, change log rows 1
+PASS stock treadmill-factory-nike-grind-change-plates-wolf-grey-particle — no current stock claim rendered
+PASS related treadmill-factory-nike-grind-change-plates-wolf-grey-particle — 4 related anchors, chosen pool 60, attainable 4; every related price matches the record
+PASS answer treadmill-factory-nike-grind-change-plates-wolf-grey-particle — answer price 2100 cents, headline price 2100 cents (agree)
+PASS history treadmill-factory-mega-fitness-rubber-hex-dumbbell — expected 33 recorded checks; rendered summary yes, See all checks count 33, change log rows 2
+PASS stock treadmill-factory-mega-fitness-rubber-hex-dumbbell — no current stock claim rendered
+PASS related treadmill-factory-mega-fitness-rubber-hex-dumbbell — 4 related anchors, chosen pool 31, attainable 4; every related price matches the record
+PASS answer treadmill-factory-mega-fitness-rubber-hex-dumbbell — answer price 2475 cents, headline price 2475 cents (agree)
 PASS history montreal-weights-adjustable-kettlebell — expected 38 recorded checks; rendered summary yes, See all checks count 38, change log rows 2
 PASS stock montreal-weights-adjustable-kettlebell — no current stock claim rendered
-PASS related montreal-weights-adjustable-kettlebell — 4 related anchors, chosen pool 4, attainable 4; every related price matches the record
+PASS related montreal-weights-adjustable-kettlebell — 4 related anchors, chosen pool 3, attainable 3; every related price matches the record
 PASS answer montreal-weights-adjustable-kettlebell — answer price 14900 cents, headline price 14900 cents (agree)
 PASS history fitness-depot-plus-ab-gut-blaster-slings — expected 34 recorded checks; rendered summary yes, See all checks count 34, change log rows 1
 PASS stock fitness-depot-plus-ab-gut-blaster-slings — no current stock claim rendered
 PASS related fitness-depot-plus-ab-gut-blaster-slings — 4 related anchors, chosen pool 168, attainable 4; every related price matches the record
 PASS answer fitness-depot-plus-ab-gut-blaster-slings — answer price 2799 cents, headline price 2799 cents (agree)
-PASS history fitness-depot-plus-banc-fid-ironax-xfid1-avec-l-option-extension-des-jambes-flexion-des-jambes — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 1
-PASS stock fitness-depot-plus-banc-fid-ironax-xfid1-avec-l-option-extension-des-jambes-flexion-des-jambes — no current stock claim rendered
-PASS related fitness-depot-plus-banc-fid-ironax-xfid1-avec-l-option-extension-des-jambes-flexion-des-jambes — 4 related anchors, chosen pool 160, attainable 4; every related price matches the record
-PASS answer fitness-depot-plus-banc-fid-ironax-xfid1-avec-l-option-extension-des-jambes-flexion-des-jambes — answer price 49999 cents, headline price 49999 cents (agree)
+PASS history fitness-depot-plus-banc-militaire-olympique-nautilus-f3-argent-demonstrateur — expected 35 recorded checks; rendered summary yes, See all checks count 35, change log rows 1
+PASS stock fitness-depot-plus-banc-militaire-olympique-nautilus-f3-argent-demonstrateur — no current stock claim rendered
+PASS related fitness-depot-plus-banc-militaire-olympique-nautilus-f3-argent-demonstrateur — 4 related anchors, chosen pool 160, attainable 4; every related price matches the record
+PASS answer fitness-depot-plus-banc-militaire-olympique-nautilus-f3-argent-demonstrateur — answer price 40000 cents, headline price 40000 cents (agree)
 PASS history decathlon-exercise-mat-500 — expected 5 recorded checks; rendered summary yes, See all checks count 5, change log rows 1
 PASS stock decathlon-exercise-mat-500 — no current stock claim rendered
 PASS related decathlon-exercise-mat-500 — 4 related anchors, chosen pool 75, attainable 4; every related price matches the record
